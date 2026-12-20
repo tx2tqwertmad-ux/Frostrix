@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Тест API топов</title></head>
+<body>
+<h3>Тест подключения API</h3>
+<pre id="out">Загрузка...</pre>
+<script>
+fetch('https://frostrix.shinomontazh-tula.workers.dev/api/tops')
+  .then(r => r.json())
+  .then(d => { document.getElementById('out').textContent = JSON.stringify(d, null, 2); })
+  .catch(e => { document.getElementById('out').textContent = 'ОШИБКА: ' + e.message; });
+</script>
+</body>
+</html>

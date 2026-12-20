@@ -4,7 +4,7 @@ compatibility_date = "2026-12-20"
 
 # Статические файлы сайта (index.html, css, js, assets, ...)
 [assets]
-directory = "./public"
+directory = "./"
 binding = "ASSETS"
 
 # Хранилище последнего экспорта топов
