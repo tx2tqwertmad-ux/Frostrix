@@ -9,13 +9,13 @@
 }
 .header-user { display: flex; align-items: center; gap: 8px; }
 
-/* Header admin panel button: same as profile/theme header controls */
-#headerUser .btn[href="#/admin"] {
+/* Header ghost buttons: same as profile/theme header controls */
+#headerUser .btn.btn-ghost {
   background: var(--surface);
   border-color: var(--line);
   color: var(--ink);
 }
-#headerUser .btn[href="#/admin"]:hover {
+#headerUser .btn.btn-ghost:hover {
   background: var(--surface);
   border-color: var(--gold);
   color: var(--ink);
@@ -478,14 +478,14 @@
   background: #263142;
   border-color: var(--gold);
 }
-[data-theme="dark"] #headerUser .btn[href="#/admin"],
-[data-theme="dark-garland"] #headerUser .btn[href="#/admin"] {
+[data-theme="dark"] #headerUser .btn.btn-ghost,
+[data-theme="dark-garland"] #headerUser .btn.btn-ghost {
   background: #1e2733;
   border-color: #3a4658;
   color: #eef3f8;
 }
-[data-theme="dark"] #headerUser .btn[href="#/admin"]:hover,
-[data-theme="dark-garland"] #headerUser .btn[href="#/admin"]:hover {
+[data-theme="dark"] #headerUser .btn.btn-ghost:hover,
+[data-theme="dark-garland"] #headerUser .btn.btn-ghost:hover {
   background: #263142;
   border-color: var(--gold);
   color: #eef3f8;
