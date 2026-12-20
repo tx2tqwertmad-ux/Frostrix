@@ -1,0 +1,9 @@
+worker.js
+wrangler.toml
+wrangler.example.toml
+.git
+node_modules
+bridge-plugin
+*.md
+start.bat
+start.vbs
