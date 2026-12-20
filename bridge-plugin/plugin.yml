@@ -1,6 +1,0 @@
-name: FrostrixBridge
-version: 1.0.0
-main: com.frostrix.bridge.FrostrixBridge
-api-version: 1.19
-author: Frostrix
-softdepend: [ajLeaderboards]
