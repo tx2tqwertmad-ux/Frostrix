@@ -115,6 +115,17 @@
   <div id="modal-root2"></div>
   <div id="toasts"></div>
 
+  <!-- Страховка: если какие-то ресурсы не догрузились, всё равно убираем прелоадер -->
+  <script>
+    setTimeout(function () {
+      var p = document.getElementById('preloader');
+      if (!p) return;
+      p.style.opacity = '0';
+      p.style.pointerEvents = 'none';
+      setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 400);
+    }, 8000);
+  </script>
+
   <script defer src="js/data.js"></script>
   <script defer src="js/tops-api.js"></script>
   <script defer src="js/store.js"></script>

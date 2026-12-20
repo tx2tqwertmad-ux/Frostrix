@@ -22,7 +22,7 @@ const TopsAPI = {
   /**
    * Привести "сырой" экспорт ajLeaderboards к формату TOPS.
    * Ожидаемый формат (из /ajlb export):
-   * { "boardName": [ {"id": "<uuid>", "value": 123, ...}, ... ], "meta": {...} }
+   * { "boardName": [ {"id": "<uuid>", "value": 123, "namecache": "Nick", ...}, ... ], "meta": {...} }
    */
   normalize(raw) {
     if (!raw || typeof raw !== 'object') return null;
