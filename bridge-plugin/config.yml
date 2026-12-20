@@ -1,0 +1,11 @@
+server:
+  url: "https://frostrix.shinomontazh-tula.workers.dev/api/tops"
+  token: "ЗАМЕНИ_НА_ТОКЕН"
+
+sync:
+  interval-seconds: 300
+
+boards:
+  kills: "kills"
+  online: "playtime"
+  frostix: "coins"

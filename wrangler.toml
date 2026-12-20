@@ -1,0 +1,17 @@
+name = "frostrix"
+main = "worker.js"
+compatibility_date = "2026-12-20"
+
+# Статические файлы сайта (index.html, css, js, assets, ...)
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Хранилище последнего экспорта топов
+[[kv_namespaces]]
+binding = "FROSTRIX_TOPS"
+id = "ЗАМЕНИ_НА_ID_СВОЕГО_KV_NAMESPACE"
+
+# Секретный токен для POST /api/tops задаётся так:
+#   npx wrangler secret put API_TOKEN
+# (не пиши его прямо в этот файл)

@@ -1,0 +1,14 @@
+name = "frostrix"
+main = "worker.js"
+compatibility_date = "2026-12-20"
+
+# Сюда положи contents папки сайта (index.html, css/, js/, assets/ ...)
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# 1) Создай KV:  npx wrangler kv namespace create FROSTRIX_TOPS
+# 2) Вставь id сюда и в worker.js (KV_NAME уже = FROSTRIX_TOPS)
+[[kv_namespaces]]
+binding = "FROSTRIX_TOPS"
+id = "ЗАМЕНИ_НА_ID_СВОЕГО_KV_NAMESPACE"

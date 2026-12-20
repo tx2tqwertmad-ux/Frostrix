@@ -564,8 +564,11 @@ const Pages = {
     const gift = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9C8 9 6 8 6 6s3-2 4 0c.6 1.2 2 3 2 3zm0 0c4 0 6-1 6-3s-3-2-4 0c-.6 1.2-2 3-2 3z"/></svg>`;
 
     const stage = $('#stage', app), bar = $('#timerBar', app), carousel = $('#topCarousel', app);
+    let liveTops = TOPS.map(t => ({ ...t, live: false })); // пока грузим API — показываем демо
+
     const board = () => {
-      const b = TOPS[idx], a = accents[b.id] || accents.frostix;
+      if (idx >= liveTops.length) idx = 0;
+      const b = liveTops[idx], a = accents[b.id] || accents.frostix;
       carousel.style.setProperty('--accent', a[0]);
       carousel.style.setProperty('--accent2', a[1]);
       carousel.style.setProperty('--accent-rgb', a[2]);
@@ -582,7 +585,7 @@ const Pages = {
             <h2>${b.title}</h2>
             <p class="muted">${b.sub}</p>
           </div>
-          <span class="board-count">ТОП-10 игроков</span>
+          <span class="board-count">${b.live ? 'Данные с сервера' : 'ТОП-10 игроков'}</span>
         </div>
         <div class="table-wrap luxe-table-wrap">
           <table class="table luxe-table ${mode === 'rewards' ? 'mode-rewards' : ''}">
@@ -602,8 +605,9 @@ const Pages = {
           </table>
         </div>
         ${b.note ? `<p class="muted small board-note">* ${b.note}</p>` : ''}
+        ${b.live && b.updatedAt ? `<p class="muted small board-note">Обновлено: ${new Date(b.updatedAt).toLocaleString('ru-RU')}</p>` : ''}
       </div>`;
-      $('#dots', app).innerHTML = TOPS.map((t, i) => `<i class="${i === idx ? 'on' : ''}" data-i="${i}" title="${Util.esc(t.title)}"></i>`).join('');
+      $('#dots', app).innerHTML = liveTops.map((t, i) => `<i class="${i === idx ? 'on' : ''}" data-i="${i}" title="${Util.esc(t.title)}"></i>`).join('');
       $$('#dots i', app).forEach(d => d.onclick = () => go(+d.dataset.i > idx ? 1 : -1, +d.dataset.i));
     };
     const timer = () => {
@@ -611,11 +615,20 @@ const Pages = {
       bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = 'timer 15s linear';
       Pages._topsTimer = setTimeout(() => go(1), 15000);
     };
-    const go = (d, to) => { dir = d; idx = to !== undefined ? to : (idx + d + TOPS.length) % TOPS.length; board(); timer(); };
+    const go = (d, to) => { dir = d; idx = to !== undefined ? to : (idx + d + liveTops.length) % liveTops.length; board(); timer(); };
     $('#prev', app).onclick = () => go(-1);
     $('#next', app).onclick = () => go(1);
     $$('#modeSeg button', app).forEach(b => b.onclick = () => { mode = b.dataset.m; $$('#modeSeg button', app).forEach(x => x.classList.toggle('active', x === b)); dir = 1; board(); });
     board(); timer();
+
+    // Подтягиваем реальные данные с сервера и обновляем ленту без перезагрузки
+    TopsAPI.load().then(tops => {
+      if (!tops || !tops.length) return;
+      const activeId = liveTops[idx]?.id;
+      liveTops = tops;
+      idx = Math.max(0, tops.findIndex(t => t.id === activeId));
+      board();
+    });
   },
 
   /* ================= СТАТЬ HELPER ================= */

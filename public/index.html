@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frostrix | Главная</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('frx_theme');
+        if (t) t = JSON.parse(t);
+        if (['light', 'light-garland', 'dark', 'dark-garland'].indexOf(t) === -1) t = 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="assets/frostrix-logo-header.png">
+  <link rel="preload" as="image" href="assets/frostrix-logo-header.png" type="image/png">
+  <link rel="preload" as="image" href="assets/frostrix-logo-newyear-header.png" type="image/png" fetchpriority="low">
+  <link rel="dns-prefetch" href="//mc-heads.net">
+  <link rel="preconnect" href="https://mc-heads.net" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/winter.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/tops-luxe.css">
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/phone.css">
+</head>
+<body>
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-bg" aria-hidden="true"></div>
+    <div class="preloader-card">
+      <div class="preloader-glow" aria-hidden="true"></div>
+      <img class="preloader-gif" src="assets/preloader.gif" alt="" width="160" height="160" decoding="async" fetchpriority="high">
+      <div class="preloader-brand">FROSTRIX</div>
+      <div class="preloader-text">Загружаем зимнюю атмосферу...</div>
+      <div class="preloader-bar" aria-hidden="true"><span class="preloader-bar-fill"></span></div>
+    </div>
+  </div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <header class="header" id="header">
+    <div class="header-inner">
+      <a class="logo" href="#/home" aria-label="Frostrix">
+        <span class="logo-mark">
+          <img class="logo-img logo-img-default" src="assets/frostrix-logo-header.png" alt="Логотип FROSTRIX" width="58" height="58" decoding="async" fetchpriority="high">
+          <img class="logo-img logo-img-hover" src="assets/frostrix-logo-newyear-header.png" alt="" aria-hidden="true" width="58" height="58" decoding="async" loading="lazy">
+        </span>
+        <span class="logo-text">Frostrix</span>
+      </a>
+      <nav class="nav" id="nav"></nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Сменить тему" aria-haspopup="dialog" aria-expanded="false" title="Тема оформления">
+          <span class="theme-toggle-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="2.2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.8"/><line x1="4.2" y1="4.2" x2="6.2" y2="6.2"/><line x1="17.8" y1="17.8" x2="19.8" y2="19.8"/><line x1="2.2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.8" y2="12"/><line x1="4.2" y1="19.8" x2="6.2" y2="17.8"/><line x1="17.8" y1="6.2" x2="19.8" y2="4.2"/></g></svg>
+          </span>
+        </button>
+        <div class="header-user" id="headerUser"></div>
+        <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+    <div class="garland" id="garland" aria-hidden="true">
+      <div class="garland-wire"></div>
+      <div class="garland-bulbs">
+        <span class="g-bulb c-red"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-gold"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-blue"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-green"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-pink"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-cyan"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-gold"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-red"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-blue"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-green"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-pink"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-gold"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-cyan"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-red"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-blue"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-green"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-gold"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-pink"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-cyan"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-red"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-blue"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-green"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-gold"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+        <span class="g-bulb c-pink"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
+      </div>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <b>Официальное сообщество FROSTRIX</b>
+        <div class="muted">© 2026 Все права защищены. Сервер не аффилирован с Mojang AB.</div>
+        <div class="footer-owner"><span aria-hidden="true">🎄</span><b>Владелец сайта:</b> Данил Малов Дмитриевич <span class="footer-separator">·</span><a href="https://t.me/Startsos" target="_blank" rel="noopener">Telegram: @Startsos</a></div>
+      </div>
+      <div class="footer-links">
+        <a href="#" data-legal="terms">Пользовательское соглашение</a>
+        <a href="#" data-legal="privacy">Политика конфиденциальности</a>
+        <a href="#" data-legal="media">Условия медиа-программы</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal-root"></div>
+  <div id="modal-root2"></div>
+  <div id="toasts"></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/tops-api.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/pages.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
