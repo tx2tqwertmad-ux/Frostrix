@@ -10,7 +10,7 @@ binding = "ASSETS"
 # Хранилище последнего экспорта топов
 [[kv_namespaces]]
 binding = "FROSTRIX_TOPS"
-id = "ЗАМЕНИ_НА_ID_СВОЕГО_KV_NAMESPACE"
+id = "a2feaa4599d841a196634e76f6310e54"
 
 # Секретный токен для POST /api/tops задаётся так:
 #   npx wrangler secret put API_TOKEN
