@@ -1,0 +1,176 @@
+/* =========================================================
+   FROSTRIX BRAND THEME — Orange & Cream
+   Permanent brand palette; seasonal effects stay independent.
+   ========================================================= */
+:root {
+  --bg: #fff8ed;
+  --bg2: #f8ead5;
+  --surface: #fffdf8;
+  --ink: #493021;
+  --muted: #92745e;
+  --line: #ead7bd;
+  --gold: #f28a16;
+  --gold-deep: #d85b0b;
+  --gold-soft: #ffebc8;
+  --ice: #f3d9b8;
+  --danger: #c94d3d;
+  --ok: #43845c;
+  --shadow: 0 10px 30px -12px rgba(153, 82, 20, .20);
+  color-scheme: light;
+}
+
+html, body { color: var(--ink); }
+body {
+  background:
+    radial-gradient(900px 500px at 88% -10%, rgba(255, 190, 104, .25), transparent 62%),
+    radial-gradient(720px 440px at -10% 28%, rgba(247, 226, 194, .55), transparent 64%),
+    var(--bg);
+}
+
+/* Header, navigation and brand */
+.header {
+  background: rgba(255, 248, 237, .90);
+  border-bottom-color: rgba(222, 174, 122, .22);
+}
+.header.scrolled {
+  border-bottom-color: var(--line);
+  box-shadow: 0 7px 24px -16px rgba(153, 82, 20, .30);
+}
+.logo, .logo-text { color: var(--ink); }
+.logo-mark { filter: drop-shadow(0 5px 9px rgba(193, 91, 13, .22)); }
+.logo-mark::after { color: #f28a16; text-shadow: 0 1px 5px rgba(193, 91, 13, .25); }
+.nav a { color: #76543d; }
+.nav a:hover { color: var(--ink); background: #f8ead5; }
+.nav a::after { background: linear-gradient(90deg, #f28a16, #e85b08); }
+.nav a.active { color: #b94b0b; }
+.nav-ext i { color: var(--gold-deep); }
+
+/* Primary actions — vivid citrus orange, polished highlight and a warm hover glow */
+.btn-primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(115deg, #ffad32 0%, #ff861f 48%, #f05a24 100%);
+  color: #fffaf1;
+  border: 1px solid rgba(255, 246, 224, .72);
+  border-radius: 13px;
+  text-shadow: 0 1px 1px rgba(130, 55, 10, .22);
+  box-shadow:
+    0 5px 0 #cf4e16,
+    0 8px 18px rgba(210, 91, 20, .20),
+    inset 0 1px 0 rgba(255, 255, 255, .58),
+    inset 0 -1px 0 rgba(157, 57, 13, .18);
+  transition: transform .2s ease, box-shadow .25s ease, filter .25s ease;
+}
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px 1px 52%;
+  border-radius: 11px 11px 45% 45%;
+  background: linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,0));
+  pointer-events: none;
+}
+.btn-primary:hover {
+  filter: saturate(1.12) brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #d34d13,
+    0 0 0 3px rgba(255, 157, 54, .12),
+    0 0 22px rgba(255, 132, 31, .48),
+    0 10px 24px rgba(211, 78, 19, .24),
+    inset 0 1px 0 rgba(255, 255, 255, .68);
+}
+.btn-primary:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 #cf4e16,
+    0 3px 9px rgba(210, 91, 20, .18),
+    inset 0 2px 5px rgba(130, 55, 10, .16);
+}
+.btn-primary:focus-visible {
+  outline: 3px solid rgba(255, 151, 42, .48);
+  outline-offset: 3px;
+}
+.btn-ghost { background: #fffdf8; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { background: var(--bg2); border-color: var(--gold); }
+.chip-btn { background: #fffdf8; color: #76543d; }
+.chip-btn.active { background: #f28a16; border-color: #e8750d; color: #fffaf2; }
+.tag, .chip { color: #a64b10; }
+.tag { background: #fff0d9; border-color: #f0c995; }
+.chip { background: #fffaf1; border-color: #edaa62; }
+.theme-toggle:hover { border-color: var(--gold); }
+.theme-option.active { background: rgba(242, 138, 22, .10); border-color: rgba(216, 91, 11, .38); }
+.theme-option-check { color: var(--gold-deep); }
+
+/* Typography, links and form focus */
+a { color: #c6530b; }
+a:hover { color: #9f3f08; }
+h1, h2, h3 { color: var(--ink); }
+.muted, .hint { color: var(--muted); }
+:focus-visible { outline-color: #e8750d; }
+::selection { background: #ffdfad; color: #493021; }
+input, select, textarea { background: #fffdf8; color: var(--ink); border-color: var(--line); }
+input:focus, select:focus, textarea:focus { border-color: #e8750d; box-shadow: 0 0 0 4px rgba(242, 138, 22, .16); }
+.check input { accent-color: #e8750d; }
+
+/* Panels, cards, footer */
+.panel-gold { background: linear-gradient(145deg, #fff1d9, #ffe2b5); border-color: #efc58d; }
+.footer { background: rgba(255, 253, 248, .82); border-top-color: var(--line); }
+.footer-links a { color: var(--muted); }
+.footer-links a:hover { color: var(--gold-deep); }
+.table tbody tr:hover { background: #fff5e7; }
+
+/* Winter decorations can remain seasonal, but no longer recolor the brand blue. */
+.garland-wire { border-bottom-color: #a96a2e; }
+
+/* Dark mode: warm charcoal and amber, not cold blue. */
+[data-theme="dark"], [data-theme="dark-garland"] {
+  --bg: #211a16;
+  --bg2: #30231c;
+  --surface: #2b211b;
+  --ink: #fff1df;
+  --muted: #c3a78e;
+  --line: #4a3528;
+  --gold: #f28a16;
+  --gold-deep: #ffad50;
+  --gold-soft: #49301f;
+  --ice: #e5b985;
+  --danger: #ff8172;
+  --ok: #75c995;
+  --shadow: 0 12px 30px -14px rgba(0,0,0,.58);
+  color-scheme: dark;
+}
+[data-theme="dark"] body, [data-theme="dark-garland"] body {
+  background:
+    radial-gradient(900px 500px at 88% -10%, rgba(226, 112, 20, .13), transparent 62%),
+    radial-gradient(700px 420px at -10% 30%, rgba(171, 100, 48, .10), transparent 64%),
+    linear-gradient(180deg, #241b16 0%, #1b1511 100%);
+  color: var(--ink);
+}
+[data-theme="dark"] .header, [data-theme="dark-garland"] .header {
+  background: rgba(33, 26, 22, .92);
+  border-bottom-color: rgba(214, 139, 76, .20);
+}
+[data-theme="dark"] .logo, [data-theme="dark-garland"] .logo,
+[data-theme="dark"] .logo-text, [data-theme="dark-garland"] .logo-text { color: var(--ink); }
+[data-theme="dark"] .nav a, [data-theme="dark-garland"] .nav a { color: #e0c4a8; }
+[data-theme="dark"] .nav a:hover, [data-theme="dark-garland"] .nav a:hover { color: #fff4e5; background: rgba(242, 138, 22, .10); }
+[data-theme="dark"] .nav a.active, [data-theme="dark-garland"] .nav a.active { color: #ffbd76; background: rgba(242, 138, 22, .14); }
+[data-theme="dark"] .footer, [data-theme="dark-garland"] .footer { background: rgba(33, 26, 22, .94); border-top-color: var(--line); }
+[data-theme="dark"] .footer-links a, [data-theme="dark-garland"] .footer-links a { color: #c3a78e; }
+[data-theme="dark"] .footer-links a:hover, [data-theme="dark-garland"] .footer-links a:hover { color: #ffad50; }
+[data-theme="dark"] .btn-ghost, [data-theme="dark-garland"] .btn-ghost,
+[data-theme="dark"] .chip-btn, [data-theme="dark-garland"] .chip-btn { background: #38291f; color: #fff1df; border-color: #59402e; }
+[data-theme="dark"] .btn-ghost:hover, [data-theme="dark-garland"] .btn-ghost:hover { background: #493323; border-color: var(--gold); }
+[data-theme="dark"] .chip-btn.active, [data-theme="dark-garland"] .chip-btn.active { background: #d96b12; border-color: #f28a16; color: #fffaf2; }
+[data-theme="dark"] input, [data-theme="dark-garland"] input,
+[data-theme="dark"] select, [data-theme="dark-garland"] select,
+[data-theme="dark"] textarea, [data-theme="dark-garland"] textarea { background: #241b16; color: var(--ink); border-color: #59402e; }
+[data-theme="dark"] input:focus, [data-theme="dark-garland"] input:focus,
+[data-theme="dark"] select:focus, [data-theme="dark-garland"] select:focus,
+[data-theme="dark"] textarea:focus, [data-theme="dark-garland"] textarea:focus { border-color: #f28a16; box-shadow: 0 0 0 4px rgba(242, 138, 22, .17); }
+[data-theme="dark"] .panel-gold, [data-theme="dark-garland"] .panel-gold { background: linear-gradient(145deg, #49301f, #38251a); border-color: #76502f; }
+[data-theme="dark"] .table tbody tr:hover, [data-theme="dark-garland"] .table tbody tr:hover { background: rgba(242, 138, 22, .07); }
+[data-theme="dark"] .tag, [data-theme="dark-garland"] .tag,
+[data-theme="dark"] .chip, [data-theme="dark-garland"] .chip { background: #3b2a1e; color: #ffc184; border-color: #76502f; }
