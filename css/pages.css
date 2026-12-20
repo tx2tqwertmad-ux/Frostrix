@@ -10,9 +10,10 @@
 
 /* Главная */
 .hero { display: grid; grid-template-columns: 1.25fr .75fr; gap: 30px; align-items: center; padding: 24px 0 30px; }
-.hero-title { font-size: clamp(40px, 6.4vw, 78px); font-weight: 900; letter-spacing: -.035em; line-height: 1; margin: 16px 0 16px;
-  background: linear-gradient(100deg, #2a2418 0%, #2a2418 38%, var(--gold-deep) 52%, #ffd34d 66%, #2a2418 82%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s ease-in-out infinite alternate; }
-@keyframes shine { to { background-position: 100% 0; } }
+.hero-title { font-size: clamp(40px, 6.4vw, 78px); font-weight: 900; letter-spacing: -.035em; line-height: 1.04; margin: 16px 0 16px;
+  background: linear-gradient(120deg, #2a2418 0%, #7a4300 18%, #d97706 38%, #f5b301 56%, #ffbf3f 72%, #c96a00 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 10px 22px rgba(245, 179, 1, .12)); }
 .hero-sub { font-size: 18px; max-width: 560px; color: #5b5240; }
 .crystal { position: relative; aspect-ratio: 1; max-width: 340px; width: 100%; justify-self: center; display: grid; place-items: center; animation: floaty 5s ease-in-out infinite; }
 .crystal-core { width: 46%; aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(54px, 8vw, 100px); color: #fff; background: linear-gradient(145deg, #ffe07a, var(--gold) 55%, var(--gold-deep)); border-radius: 30%; transform: rotate(12deg); box-shadow: 0 30px 50px -20px var(--gold-deep), inset 0 -10px 0 rgba(0,0,0,.08), inset 0 8px 0 rgba(255,255,255,.35); }
