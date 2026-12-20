@@ -1,0 +1,77 @@
+/* ================= FROSTRIX — верстка для телефонов ================= */
+
+/* Шапка: компактный логотип и действия без выхода за экран */
+@media (max-width: 480px) {
+  .header-inner { padding: 10px 12px; gap: 8px; }
+  .header .logo { gap: 8px; min-width: 0; }
+  .header .logo-mark {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    flex: 0 0 44px !important;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.78), 0 4px 12px rgba(75,132,169,.22) !important;
+  }
+  .header .logo-text { display: none !important; }
+  .header-actions { margin-left: auto; gap: 6px; }
+  .header-user { gap: 6px; }
+  .header-user .btn.btn-sm { padding: 6px 9px; font-size: 12px; }
+  .theme-toggle { width: 36px; height: 36px; padding: 0; border-radius: 10px; }
+  .theme-toggle-icon svg { width: 18px; height: 18px; }
+  .burger { width: 36px; height: 36px; padding: 7px; gap: 4px; }
+  .burger span { height: 2.5px; }
+  #headerUser .user-chip { max-width: 112px; padding: 3px 8px 3px 3px; gap: 6px; font-size: 12px; }
+  #headerUser .user-chip .head { width: 26px !important; height: 26px !important; border-radius: 8px; }
+  #headerUser .user-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Очень узкие телефоны */
+@media (max-width: 360px) {
+  .header-inner { padding: 9px 10px; }
+  .header-actions, .header-user { gap: 4px; }
+  .header-user .btn.btn-sm { padding: 5px 7px; font-size: 11.5px; }
+  .theme-toggle { width: 34px; height: 34px; }
+  .burger { width: 34px; height: 34px; }
+}
+
+/* Контент, карточки, меню и всплывающие элементы */
+@media (max-width: 560px) {
+  main { padding-left: 14px; padding-right: 14px; padding-bottom: 48px; }
+  .page-head { gap: 12px; }
+  h1 { font-size: 28px; }
+
+  .hero { gap: 18px; padding: 16px 0 24px; }
+  .hero-title { font-size: clamp(32px, 9.5vw, 40px); margin: 10px 0 12px; }
+  .hero-sub { font-size: 15.5px; }
+  .brand-emblem { width: min(72vw, 240px); }
+
+  .socials { margin: 20px 0; }
+  .social-row { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  .social { width: 100%; padding: 9px 12px 9px 9px; font-size: 15px; }
+  .social i { width: 34px; height: 34px; border-radius: 9px; font-size: 12px; }
+
+  .connect { padding: 16px; gap: 16px; }
+  .connect-grid { gap: 8px 16px; }
+  .connect-grid b { font-size: 17px; }
+
+  .panel, .link-card, .stat { padding: 16px; }
+  .stat b { font-size: 25px; }
+  .rule { padding: 13px 14px; }
+
+  .nav { padding: 8px 12px 12px; }
+  .nav a { padding: 10px 12px; font-size: 14px; }
+  .garland-wire { left: 0; right: 0; }
+
+  .footer-inner { padding: 20px 14px; }
+  .footer-links { gap: 10px 14px; }
+
+  .to-top { right: 12px; bottom: 12px; width: 40px; height: 40px; }
+  .cookie { left: 10px; right: 10px; bottom: 10px; max-width: none; padding: 12px; gap: 10px; font-size: 12.5px; }
+  #toasts { left: 10px; right: 10px; bottom: 10px; }
+  .toast { width: 100%; }
+  .overlay { padding: 12px; }
+  .modal { padding: 22px 18px; border-radius: 18px; }
+
+  .carousel-luxe { padding: 12px; }
+  .seg-wide button { padding: 8px 10px; font-size: 12px; }
+  .carousel-luxe .car-nav button { width: 34px; height: 34px; }
+}
