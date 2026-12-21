@@ -21,7 +21,7 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: .48;
+  opacity: .18;
   background-image:
     radial-gradient(2px 2px at 12px 18px, rgba(255,255,255,.95) 55%, transparent 100%),
     radial-gradient(1.5px 1.5px at 34px 39px, rgba(130,184,218,.5) 55%, transparent 100%),
@@ -31,7 +31,7 @@ body::before {
   mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.72) 70%, transparent 100%);
 }
 
-#snow { z-index: 0; opacity: .96; }
+#snow { z-index: 0; opacity: .55; }
 .header, .footer { position: relative; z-index: 2; }
 main { z-index: 1; }
 .header {
@@ -43,7 +43,7 @@ main { z-index: 1; }
 .nav a:hover, .nav a.active { background: rgba(223, 242, 253, .72); }
 .nav a::after { background: linear-gradient(90deg, #f5b301, #79bde8); }
 .logo-mark::after { content: "❄"; animation: winterLogoTwinkle 2.8s ease-in-out infinite; }
-@keyframes winterLogoTwinkle { 0%,100% { opacity: .55; transform: rotate(-12deg) scale(.9); } 50% { opacity: 1; transform: rotate(12deg) scale(1.15); } }
+@keyframes winterLogoTwinkle { 0%,100% { opacity: .22; transform: rotate(-12deg) scale(.9); } 50% { opacity: .5; transform: rotate(12deg) scale(1.15); } }
 
 .panel, .stat, .link-card, .social, .step {
   border-color: var(--winter-line);
@@ -57,17 +57,17 @@ main { z-index: 1; }
 }
 .hero { position: relative; }
 .hero::after {
-  content: "❄  ✦  ❄";
+  content: "❄";
   position: absolute;
   right: 3%;
   top: 5px;
-  color: rgba(117, 177, 214, .42);
-  font-size: 22px;
-  letter-spacing: 12px;
+  color: rgba(117, 177, 214, .26);
+  font-size: 20px;
+  letter-spacing: 0;
   pointer-events: none;
 }
 .hero-title {
-  background-image: linear-gradient(120deg, #2a2418 0%, #7a4300 18%, #d97706 38%, #f5b301 56%, #ffbf3f 72%, #c96a00 100%);
+  background-image: linear-gradient(120deg, #b94b0b 0%, #e8750d 34%, #f28a16 62%, #ffb347 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -90,8 +90,8 @@ main { z-index: 1; }
   position: absolute;
   right: 16px;
   top: 54px;
-  color: rgba(109, 175, 215, .45);
-  font-size: 25px;
+  color: rgba(109, 175, 215, .22);
+  font-size: 22px;
   pointer-events: none;
 }
 .skin-pedestal {
@@ -154,7 +154,7 @@ main { z-index: 1; }
   color: #536d80;
   font-size: 13px;
 }
-.footer-owner > b { color: #385b72; }
+.footer-owner > b { color: #7b8791; font-weight: 600; }
 .footer-owner a { color: #397fae; font-weight: 700; }
 .footer-owner a:hover { color: #d99700; }
 .footer-separator { color: #9ab8cb; }

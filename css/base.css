@@ -145,7 +145,7 @@ body {
 
 /* Keep snowfall behind all interactive content */
 #snow {
-  opacity: .72;
+  opacity: .55;
 }
 
 /* Mobile menu gets the same soft winter surface */

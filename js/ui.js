@@ -374,7 +374,7 @@ const UI = {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize(); addEventListener('resize', resize, { passive: true });
-    const total = Math.min(150, Math.max(72, Math.floor(innerWidth / 9)));
+    const total = Math.min(60, Math.max(28, Math.floor(innerWidth / 20)));
     for (let i = 0; i < total; i++) flakes.push(UI._flake(true));
     let frame = 0, raf = 0, running = false;
     const loop = () => {
@@ -409,19 +409,19 @@ const UI = {
   },
   _flake(anywhere) {
     const kind = Math.random();
-    const large = kind < .14;
-    const star = kind > .84;
-    const blue = Math.random() < .32;
+    const large = kind < .10;
+    const star = kind > .90;
+    const blue = Math.random() < .25;
     return {
       x: Math.random() * innerWidth,
       y: anywhere ? Math.random() * innerHeight : -14,
-      r: Math.round((large ? Math.random() * 2.8 + 2.8 : Math.random() * 1.6 + .8) * 2) / 2,
+      r: Math.round((large ? Math.random() * 2.2 + 2.3 : Math.random() * 1.3 + .7) * 2) / 2,
       v: large ? Math.random() * .75 + .55 : Math.random() * .9 + .42,
       dx: (Math.random() - .5) * .32,
       sway: Math.random() * .012 + .004,
       phase: Math.random() * Math.PI * 2,
       star,
-      a: large ? Math.random() * .32 + .5 : Math.random() * .38 + .3,
+      a: large ? Math.random() * .24 + .34 : Math.random() * .22 + .24,
       color: blue ? 'rgba(160,211,242,.98)' : 'rgba(255,255,255,.98)'
     };
   },

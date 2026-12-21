@@ -2,6 +2,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const roleBadge = role => `<span class="role role-${role}">${ROLES[role].label}</span>`;
+const modLinkify = s => Util.esc(s || '').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const modDate = ts => Util.date(ts || MODS_DEFAULT.updatedAt);
 
 /* ---------- вспомогательное: цвета для титула ---------- */
 const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -60,7 +62,7 @@ const Pages = {
           <p class="hero-sub">Свобода без привилегий и готовых сценариев: строй, сражайся, торгуй и решай сам, каким будет твой путь. Здесь всё решается игроками — заходи и напиши свою историю с первого блока.</p>
         </div>
         <div class="brand-emblem" aria-hidden="true">
-          <img src="assets/frostrix-logo.png" alt="" width="410" height="410" decoding="async">
+          <img src="assets/frostrix-character.webp" alt="" width="760" height="842" decoding="async" fetchpriority="high">
         </div>
       </section>
 
@@ -474,6 +476,81 @@ const Pages = {
     };
   },
 
+  /* ================= МОДЫ ================= */
+  mods() {
+    const data = DB.mods();
+    const count = key => data[key].reduce((n, g) => n + g.mods.length, 0);
+    const desc = d => !d ? '' : d.startsWith('http')
+      ? `<span class="mod-rule-desc">Подробнее: ${modLinkify(d)}</span>`
+      : `<span class="mod-rule-desc">${modLinkify(d)}</span>`;
+    const rows = key => data[key].map(g => `
+      <tr data-row data-mod-text="${Util.esc((g.title + ' ' + g.desc + ' ' + g.mods.join(' ')).toLowerCase())}">
+        <td class="mod-rule"><span class="mod-dot">•</span> ${modLinkify(g.title)}${desc(g.desc)}</td>
+        <td class="mod-names">${g.mods.map(m => `<span class="mod-name">${Util.esc(m)}</span>`).join(', ') || '<span class="muted">—</span>'}</td>
+      </tr>`).join('') || `<tr><td colspan="2" class="empty">Записей пока нет.</td></tr>`;
+    const article = (data.text || MODS_DEFAULT.text).map(p => {
+      if (p.startsWith('**Исключение')) {
+        return `<p class="mod-note"><b>Исключение</b> — смена талисманов во второстепенной руке. Подробнее узнать можно — <a href="${MODS_EXCEPTION_LINK}" target="_blank" rel="noopener">тут (нажми на меня)</a></p>`;
+      }
+      if (p.startsWith('•')) return `<p class="mod-bullet">${Util.esc(p)}</p>`;
+      return `<p class="${p.startsWith('Если Вы') ? 'mod-note' : ''}">${Util.esc(p)}</p>`;
+    }).join('');
+    const app = Pages.view(`
+      ${Pages.head('Информация для пользователей', 'Список запрещённых модификаций', 'Какие моды можно использовать на Frostrix, а какие — нет.')}
+      <div class="mods-toolbar">
+        <label class="mod-search"><span aria-hidden="true">⌕</span><input id="modSearch" type="search" placeholder="Найти мод или правило" autocomplete="off"></label>
+        <span class="mods-updated"><i></i>Последнее обновление: <b>${modDate(data.updatedAt)}</b></span>
+        <span class="mod-count" id="modCount"></span>
+      </div>
+      <div class="mod-jump">
+        <button data-jump="modAllowed">Разрешённые <span>${count('allowed')}</span></button>
+        <button data-jump="modBanned">Запрещённые <span>${count('banned')}</span></button>
+        <button data-jump="modFunc">Запрещенный функционал</button>
+      </div>
+      <div class="mod-note-box"><b>Примечание</b><p>${Util.esc(data.note || MODS_NOTE)} <a href="${CONFIG.reportBot}" target="_blank" rel="noopener">Подать апелляцию</a></p></div>
+
+      <section class="mod-section" id="modAllowed">
+        <h2 class="mod-section-title allowed"><span>Разрешённые моды</span><small>${count('allowed')} модов · ${data.allowed.length} правил</small></h2>
+        <div class="mod-table-wrap"><table class="mod-table allowed">
+          <thead><tr><th>Примечание</th><th>Моды</th></tr></thead><tbody>${rows('allowed')}</tbody>
+        </table></div>
+      </section>
+
+      <section class="mod-section" id="modBanned">
+        <h2 class="mod-section-title banned"><span>Запрещённые моды</span><small>${count('banned')} модов · ${data.banned.length} правил</small></h2>
+        <div class="mod-table-wrap"><table class="mod-table banned">
+          <thead><tr><th>Примечание</th><th>Моды</th></tr></thead><tbody>${rows('banned')}</tbody>
+        </table></div>
+      </section>
+
+      <section class="mod-section mod-article" id="modFunc">
+        <h2 class="mod-section-title"><span>Запрещенный функционал</span></h2>
+        <div class="mod-article-body">${article}</div>
+        <blockquote class="mod-quote">Последнее обновление: <b>${modDate(data.updatedAt)}</b><br>Статья может быть отредактирована администрацией без уведомления пользователей.</blockquote>
+      </section>`);
+
+    const applyFilter = () => {
+      const q = $('#modSearch', app).value.trim().toLowerCase();
+      let found = 0;
+      $$('[data-row]', app).forEach(r => {
+        const ok = !q || (r.dataset.modText || '').includes(q);
+        r.hidden = !ok;
+        if (ok) found++;
+      });
+      $$('.mod-section').forEach(s => {
+        const rows = $$('[data-row]', s);
+        s.hidden = rows.length > 0 && rows.every(r => r.hidden);
+      });
+      $('#modCount', app).textContent = q ? `Найдено записей: ${found}` : `${count('allowed') + count('banned')} модов · ${data.allowed.length + data.banned.length} правил`;
+    };
+    $('#modSearch', app).oninput = applyFilter;
+    $$('[data-jump]', app).forEach(b => b.onclick = () => {
+      $('#' + b.dataset.jump, app).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    applyFilter();
+    return app;
+  },
+
   /* ================= ИДЕИ / НЕДОЧЁТЫ ================= */
   ideas(tab = 'idea') {
     const all = DB.ideas(), me = Auth.current(), mod = Auth.can('moder');
@@ -677,6 +754,106 @@ const Pages = {
     }
   },
 
+  /* ================= АПЕЛЛЯЦИИ НА РАЗБАН ================= */
+  appeals() {
+    const me = Auth.current();
+    const all = DB.appeals().slice().sort((a, b) => b.created - a.created);
+    const mine = me ? all.filter(a => a.userId === me.id) : all;
+    const st = { new: 'На проверке', accepted: 'Разбанен', rejected: 'Отклонена' };
+    const app = Pages.view(`
+      ${Pages.head('Поддержка игроков', 'Апелляция на разбан', 'Если вы считаете, что блокировка была ошибочной — опишите ситуацию. Обращение рассмотрит администрация проекта.')}
+      <div class="appeal-layout">
+        <aside class="panel panel-gold appeal-info">
+          <div class="sec-h"><span>!</span><h2>Перед отправкой</h2></div>
+          <ul class="checks">${APPEAL_TIPS.map(t => `<li>${Util.esc(t)}</li>`).join('')}</ul>
+          <p class="muted small">Апелляция не гарантирует разбан. Решение принимает администрация на основании правил проекта и предоставленных доказательств. Срок рассмотрения — до 5 календарных дней.</p>
+          <a class="btn btn-ghost btn-sm" href="${CONFIG.reportBot}" target="_blank" rel="noopener">Связаться с поддержкой ↗</a>
+        </aside>
+        <form class="panel form appeal-form" id="appealForm">
+          <div class="sec-h"><span>01</span><h2>О блокировке</h2></div>
+          <div class="grid2">
+            <label>Игровой ник *<input name="nick" value="${Util.esc(me ? me.nick : '')}" maxlength="32" required placeholder="Ник, который был заблокирован"></label>
+            <label>Причина бана *<select name="reason" required><option value="">Выберите причину</option>${APPEAL_REASONS.map(r => `<option value="${Util.esc(r)}">${Util.esc(r)}</option>`).join('')}</select></label>
+            <label>Дата бана <span class="muted">если известна</span><input name="date" type="date"></label>
+            <label>Контакт в Telegram *<input name="contact" maxlength="60" required placeholder="@username"></label>
+          </div>
+          <label>Уточнение причины <span class="muted">если выбрано «Другое»</span><input name="reasonDetail" maxlength="200" placeholder="Кратко уточните"></label>
+          <label>Почему вы считаете бан ошибочным? * <span class="muted small" id="appealWords">Минимум ${APPEAL_MIN_WORDS} слов · 0</span>
+            <textarea name="text" rows="7" required placeholder="Опишите, что произошло, когда вас заблокировали и почему, по вашему мнению, это было несправедливо. Укажите доказательства, если они есть."></textarea></label>
+          <label>Ссылка на видео или скриншот <span class="muted">необязательно</span><input name="proof" type="url" placeholder="https://..."></label>
+          <label class="check"><input type="checkbox" name="truth" required><span>Подтверждаю, что сведения указаны правдиво. Понимаю, что повторные апелляции без новых доказательств могут не рассматриваться.</span></label>
+          <button class="btn btn-primary btn-lg">Отправить апелляцию →</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>${me ? 'Мои апелляции' : 'Апелляции с этого браузера'}</h2>
+          <p class="muted">${me ? 'Заявки, отправленные с вашего аккаунта на сайте.' : 'Войдите в аккаунт, чтобы видеть только свои заявки.'}</p></div>
+          <span class="appeal-count">${mine.length}</span></div>
+        ${mine.length ? mine.map(a => `
+          <article class="appeal-card">
+            <div class="appeal-card-head"><div><b>${Util.esc(a.nick)}</b><span class="muted"> · ${Util.esc(a.reason)}${a.reasonDetail ? ' · ' + Util.esc(a.reasonDetail) : ''}</span></div>
+              <span class="status st-${a.status}">${st[a.status]}</span></div>
+            <div class="muted small">${Util.dateTime(a.created)}${a.date ? ' · дата бана: ' + Util.esc(a.date) : ''}${a.contact ? ' · ' + Util.esc(a.contact) : ''}</div>
+            <p>${Util.nl2br(a.text)}</p>
+            ${a.proof ? `<div class="appeal-proof"><a href="${Util.esc(a.proof)}" target="_blank" rel="noopener">Открыть приложенное доказательство ↗</a></div>` : ''}
+            ${a.answer ? `<div class="appeal-answer"><b>Ответ администрации</b><p>${Util.nl2br(a.answer)}</p></div>` : ''}
+          </article>`).join('') : '<div class="empty">Апелляций пока нет. Заполните форму выше, если считаете бан ошибочным.</div>'}
+      </div>`);
+
+    const f = $('#appealForm', app), wc = $('#appealWords', app);
+    f.elements.text.oninput = () => {
+      const n = Util.words(f.elements.text.value);
+      wc.textContent = `Минимум ${APPEAL_MIN_WORDS} слов · ${n}`;
+      wc.classList.toggle('okc', n >= APPEAL_MIN_WORDS);
+    };
+    f.onsubmit = e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f));
+      d.nick = String(d.nick || '').trim();
+      d.contact = String(d.contact || '').trim();
+      d.text = String(d.text || '').trim();
+      d.reasonDetail = String(d.reasonDetail || '').trim();
+      d.proof = String(d.proof || '').trim();
+      if (!d.nick) return UI.toast('Укажите игровой ник', 'err');
+      if (d.reason === 'Другое' && !d.reasonDetail) return UI.toast('Уточните причину бана', 'err');
+      if (Util.words(d.text) < APPEAL_MIN_WORDS) return UI.toast(`Нужно не менее ${APPEAL_MIN_WORDS} слов в описании`, 'err');
+      if (d.proof && !/^https?:\/\//i.test(d.proof)) return UI.toast('Ссылка на доказательство должна начинаться с http:// или https://', 'err');
+      const list = DB.appeals();
+      if (list.some(a => a.nick.toLowerCase() === d.nick.toLowerCase() && a.status === 'new')) {
+        return UI.toast('У этого ника уже есть апелляция на проверке', 'err');
+      }
+      list.push({
+        id: Util.uid(), userId: me ? me.id : null, nick: d.nick, reason: d.reason,
+        reasonDetail: d.reasonDetail, date: d.date || '', contact: d.contact,
+        text: d.text, proof: d.proof, status: 'new', answer: '',
+        created: Date.now(), reviewed: null
+      });
+      DB.saveAppeals(list);
+      UI.toast('Апелляция отправлена администрации');
+      Pages.appeals();
+    };
+  },
+
+  /* ================= КОМАНДА ПРОЕКТА ================= */
+  team() {
+    const avatar = p => p.avatar
+      ? `<span class="head head-custom team-avatar" style="width:84px;height:84px"><img src="${Util.esc(p.avatar)}" width="84" height="84" alt="Аватар ${Util.esc(p.nick)}" loading="lazy" decoding="async" onerror="Head.fail(this)" data-nick="${Util.esc(p.nick)}"></span>`
+      : Head.img(p.nick, 84);
+    return Pages.view(`
+      ${Pages.head('О проекте', 'Команда Frostrix', 'Владельцы проекта — люди, которые принимают ключевые решения по развитию сервера.')}
+      <div class="panel team-note"><b>Состав команды</b><p class="muted">${Util.esc(TEAM_NOTE)}</p></div>
+      <div class="team-grid">
+        ${TEAM.owners.map((p, i) => `
+          <article class="panel team-card">
+            <span class="team-num">${String(i + 1).padStart(2, '0')}</span>
+            ${avatar(p)}
+            <span class="chip">${Util.esc(p.role)}</span>
+            <h3>${Util.esc(p.name)}</h3>
+            <div class="team-nick">@${Util.esc(p.nick)}</div>
+          </article>`).join('')}
+      </div>`);
+  },
+
   /* ================= ПРОФИЛЬ ================= */
   profile(userId = null) {
     const me = Auth.current();
@@ -791,9 +968,12 @@ const Pages = {
     const apps = DB.apps().slice().sort((a, b) => b.created - a.created);
     const media = DB.media().filter(m => m.status === 'new').sort((a, b) => b.created - a.created);
     const users = DB.users();
+    const modsData = DB.mods();
+    const appeals = DB.appeals().slice().sort((a, b) => b.created - a.created);
+    const appealNew = appeals.filter(a => a.status === 'new').length;
     const st = { new: 'Новая', accepted: 'Принята', rejected: 'Отклонена' };
     const app = Pages.view(`
-      ${Pages.head('', 'Панель управления', 'Заявки на Helper, медиа-заявки и роли пользователей')}
+      ${Pages.head('', 'Панель управления', 'Заявки на Helper, апелляции, медиа-заявки и роли пользователей')}
       <div class="panel"><h2>Заявки на Helper</h2>
         ${apps.length ? apps.map(a => `
           <div class="app-card">
@@ -808,11 +988,30 @@ const Pages = {
           <div class="app-card"><div class="app-top"><b>${Util.esc(m.nick)}</b><span class="muted">${Util.dateTime(m.created)}</span></div>
             ${m.links.map(l => `<div><span class="tag">${l.platform}</span> <a href="${Util.esc(l.url)}" target="_blank" rel="noopener">${Util.esc(l.url.slice(0, 70))}</a></div>`).join('')}
             <div class="app-actions"><button class="btn btn-primary btn-sm" data-mok="${m.id}">Принять и начислить</button><button class="btn btn-ghost btn-sm" data-mno="${m.id}">Отклонить</button></div></div>`).join('') : '<div class="empty">Новых медиа-заявок нет.</div>'}</div>
+      <div class="panel appeal-admin" id="appealAdmin">
+        <div class="panel-head"><div><h2>Апелляции на разбан</h2><p class="muted">Ответы сохраняются и видны игроку в разделе «Апелляции».</p></div>
+          <span class="status st-new" id="appealNewCount">${appealNew} новых</span></div>
+        <div class="seg appeal-admin-tabs" id="appealAdminTabs">
+          <button data-a-filter="new" class="active">Новые <span>${appealNew}</span></button>
+          <button data-a-filter="all">Все <span>${appeals.length}</span></button>
+        </div>
+        <div id="appealAdminList"></div>
+      </div>
       <div class="panel"><h2>Пользователи</h2>
         <div class="table-wrap"><table class="table"><thead><tr><th>Ник</th><th>Регистрация</th><th>Роль</th></tr></thead><tbody>
           ${users.map(u => `<tr><td>${Util.esc(u.nick)}</td><td>${Util.date(u.created)}</td><td>
             ${Auth.can('admin') ? `<select data-role="${u.id}">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>` : roleBadge(u.role)}</td></tr>`).join('')}
-        </tbody></table></div></div>`);
+        </tbody></table></div></div>
+      ${Auth.can('admin') ? `<div class="panel mod-admin" id="modAdmin">
+        <div class="panel-head"><div><h2>Моды на сайте</h2><p class="muted">Любое изменение автоматически обновляет дату в разделе «Моды».</p></div>
+          <span class="mods-updated">Сейчас: <b>${modDate(modsData.updatedAt)}</b></span></div>
+        <div class="seg mod-admin-tabs" id="modAdminTabs"><button data-admin-view="allowed" class="active">Разрешённые</button><button data-admin-view="banned">Запрещённые</button></div>
+        <div id="modAdminList"></div>
+        <div class="mod-admin-actions"><button class="btn btn-ghost btn-sm" id="modAddGroup">+ Добавить категорию</button></div>
+        <details class="mod-admin-text"><summary>Текст статьи «Запрещенный функционал»</summary>
+          <form class="form" id="modTextForm"><textarea rows="6" id="modTextArea">${Util.esc(modsData.text.join('\n'))}</textarea><button class="btn btn-primary btn-sm">Сохранить текст</button></form>
+        </details>
+      </div>` : ''}`);
     const decide = (id, status) => {
       const l = DB.apps(), a = l.find(x => x.id === id); a.status = status; DB.saveApps(l);
       if (status === 'accepted') { const us = DB.users(), u = us.find(x => x.id === a.userId); if (u && u.role === 'player') { u.role = 'helper'; DB.saveUsers(us); } }
@@ -834,6 +1033,139 @@ const Pages = {
     $$('[data-role]', app).forEach(s => s.onchange = () => {
       const us = DB.users(); us.find(x => x.id === s.dataset.role).role = s.value; DB.saveUsers(us); UI.toast('Роль изменена');
     });
+
+    let appealFilter = 'new';
+    const appealBox = $('#appealAdminList', app);
+    const appealLabels = { new: 'На проверке', accepted: 'Разбанен', rejected: 'Отклонена' };
+    const updateAppealCounts = () => {
+      const list = DB.appeals(), n = list.filter(a => a.status === 'new').length;
+      $('#appealNewCount', app).textContent = `${n} новых`;
+      $('#appealAdminTabs button[data-a-filter="new"] span', app).textContent = n;
+      $('#appealAdminTabs button[data-a-filter="all"] span', app).textContent = list.length;
+    };
+    function renderAppeals() {
+      const list = DB.appeals().slice().sort((a, b) => b.created - a.created);
+      const shown = appealFilter === 'new' ? list.filter(a => a.status === 'new') : list;
+      appealBox.innerHTML = shown.map(a => `
+        <div class="appeal-admin-card">
+          <div class="appeal-card-head"><div><b>${Util.esc(a.nick)}</b><span class="muted"> · ${Util.esc(a.reason)}${a.reasonDetail ? ' · ' + Util.esc(a.reasonDetail) : ''}</span></div>
+            <span class="status st-${a.status}">${appealLabels[a.status]}</span></div>
+          <div class="muted small">${Util.dateTime(a.created)}${a.date ? ' · дата бана: ' + Util.esc(a.date) : ''}${a.contact ? ' · ' + Util.esc(a.contact) : ''}${a.userId ? ' · аккаунт на сайте' : ' · без входа'}</div>
+          <p>${Util.nl2br(a.text)}</p>
+          ${a.proof ? `<div class="appeal-proof"><a href="${Util.esc(a.proof)}" target="_blank" rel="noopener">Доказательство ↗</a></div>` : ''}
+          <form class="appeal-answer-form" data-answer-form="${a.id}">
+            <textarea rows="2" placeholder="Ответ игроку (необязательно)" data-answer-text="${a.id}">${Util.esc(a.answer)}</textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm" data-a-status="accepted" data-id="${a.id}">Разбанить</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-a-status="rejected" data-id="${a.id}">Отклонить</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-a-reply="${a.id}">Сохранить ответ</button>
+              <button type="button" class="link-btn" data-a-del="${a.id}">Удалить</button>
+            </div>
+          </form>
+        </div>`).join('') || `<div class="empty">${appealFilter === 'new' ? 'Новых апелляций нет.' : 'Апелляций пока нет.'}</div>`;
+
+      $$('[data-a-status]', appealBox).forEach(b => b.onclick = () => {
+        const l = DB.appeals(), a = l.find(x => x.id === b.dataset.id);
+        const ta = $(`[data-answer-text="${b.dataset.id}"]`, appealBox);
+        if (ta) a.answer = ta.value.trim();
+        a.status = b.dataset.aStatus; a.reviewed = Date.now();
+        DB.saveAppeals(l);
+        UI.toast(a.status === 'accepted' ? 'Игрок разбанен, ответ сохранён' : 'Апелляция отклонена, ответ сохранён');
+        updateAppealCounts(); renderAppeals();
+      });
+      $$('[data-a-reply]', appealBox).forEach(b => b.onclick = () => {
+        const l = DB.appeals(), a = l.find(x => x.id === b.dataset.aReply);
+        const ta = $(`[data-answer-text="${b.dataset.aReply}"]`, appealBox);
+        a.answer = ta ? ta.value.trim() : a.answer;
+        DB.saveAppeals(l); UI.toast('Ответ сохранён'); renderAppeals();
+      });
+      $$('[data-a-del]', appealBox).forEach(b => b.onclick = () => {
+        if (!confirm('Удалить апелляцию?')) return;
+        DB.saveAppeals(DB.appeals().filter(x => x.id !== b.dataset.aDel));
+        UI.toast('Апелляция удалена'); updateAppealCounts(); renderAppeals();
+      });
+    }
+    renderAppeals();
+    $$('#appealAdminTabs button', app).forEach(b => b.onclick = () => {
+      appealFilter = b.dataset.aFilter;
+      $$('#appealAdminTabs button', app).forEach(x => x.classList.toggle('active', x === b));
+      renderAppeals();
+    });
+
+    if (Auth.can('admin')) {
+      let adminView = 'allowed';
+      const adminList = $('#modAdminList', app);
+
+      function saveMods(message, next) {
+        const d = next || DB.mods();
+        d.updatedAt = Date.now();
+        DB.saveMods(d);
+        $('.mod-admin .mods-updated b', app).textContent = modDate(d.updatedAt);
+        UI.toast(message || 'Сохранено — дата обновлена');
+        renderAdmin();
+      }
+      function renderAdmin() {
+        const d = DB.mods();
+        adminList.innerHTML = d[adminView].map((g, i) => `
+          <div class="mod-admin-group">
+            <div class="mod-admin-group-head">
+              <input data-group-title="${adminView}:${i}" value="${Util.esc(g.title)}" placeholder="Название категории" maxlength="120">
+              <button class="link-btn" data-group-del="${adminView}:${i}">Удалить категорию</button>
+            </div>
+            <input data-group-desc="${adminView}:${i}" value="${Util.esc(g.desc)}" placeholder="Описание или ссылка" maxlength="240">
+            <div class="mod-chips mod-chips-edit">
+              ${g.mods.map((m, j) => `<span class="mod-chip">${Util.esc(m)}<button data-mod-del="${adminView}:${i}:${j}" aria-label="Удалить мод">×</button></span>`).join('') || '<span class="muted">Модов пока нет</span>'}
+            </div>
+            <form class="mod-add" data-mod-add="${adminView}:${i}"><input name="name" maxlength="80" placeholder="Название мода" required><button class="btn btn-primary btn-sm">Добавить</button></form>
+          </div>`).join('') || '<div class="empty">Категорий нет. Добавьте первую.</div>';
+
+        $$('[data-group-title]', adminList).forEach(el => el.onchange = () => {
+          const [k, i] = el.dataset.groupTitle.split(':'); const d = DB.mods();
+          d[k][+i].title = el.value.trim() || 'Категория'; saveMods('Название категории обновлено', d);
+        });
+        $$('[data-group-desc]', adminList).forEach(el => el.onchange = () => {
+          const [k, i] = el.dataset.groupDesc.split(':'); const d = DB.mods();
+          d[k][+i].desc = el.value.trim(); saveMods('Описание обновлено', d);
+        });
+        $$('[data-group-del]', adminList).forEach(b => b.onclick = () => {
+          const [k, i] = b.dataset.groupDel.split(':'); const d = DB.mods();
+          if (!confirm(`Удалить категорию «${d[k][+i].title}»?`)) return;
+          d[k].splice(+i, 1); saveMods('Категория удалена', d);
+        });
+        $$('[data-mod-del]', adminList).forEach(b => b.onclick = () => {
+          const parts = b.dataset.modDel.split(':'); const k = parts[0], i = +parts[1], j = +parts[2]; const d = DB.mods();
+          d[k][i].mods.splice(j, 1); saveMods('Мод удалён', d);
+        });
+        $$('[data-mod-add]', adminList).forEach(f => f.onsubmit = e => {
+          e.preventDefault();
+          const parts = e.currentTarget.dataset.modAdd.split(':'); const k = parts[0], i = +parts[1];
+          const name = e.currentTarget.querySelector('input').value.trim();
+          if (!name) return;
+          const d = DB.mods();
+          if (d[k][i].mods.some(m => m.toLowerCase() === name.toLowerCase())) { UI.toast('В этой категории уже есть такой мод', 'err'); return; }
+          d[k][i].mods.push(name); saveMods('Мод добавлен', d);
+        });
+      }
+      renderAdmin();
+      $$('#modAdminTabs button', app).forEach(b => b.onclick = () => {
+        adminView = b.dataset.adminView;
+        $$('#modAdminTabs button', app).forEach(x => x.classList.toggle('active', x === b));
+        renderAdmin();
+      });
+      $('#modAddGroup', app).onclick = () => {
+        const title = prompt('Название новой категории');
+        if (!title || !title.trim()) return;
+        const d = DB.mods();
+        d[adminView].push({ id: Util.uid(), title: title.trim(), desc: '', mods: [] });
+        saveMods('Категория добавлена', d);
+      };
+      $('#modTextForm', app).onsubmit = e => {
+        e.preventDefault();
+        const d = DB.mods();
+        d.text = $('#modTextArea', app).value.split('\n');
+        saveMods('Текст статьи обновлён', d);
+      };
+    }
   },
 
   notFound() {

@@ -1,5 +1,5 @@
 /* Роутер и шапка */
-const ROUTES = ['home', 'rules', 'voice', 'title', 'media', 'csp', 'ideas', 'tops', 'helper', 'profile', 'admin'];
+const ROUTES = ['home', 'rules', 'voice', 'title', 'media', 'csp', 'ideas', 'tops', 'mods', 'helper', 'team', 'appeals', 'profile', 'admin'];
 
 const App = {
   route() {
@@ -9,8 +9,42 @@ const App = {
     const param = parts[2] ? decodeURIComponent(parts[2]) : null;
     if (Auth.current()) Auth.touch();
     $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.p === page));
+    requestAnimationFrame(() => App.alignActiveNav());
     $('#nav').classList.remove('open');
     if (ROUTES.includes(page)) Pages[page](...(page === 'profile' ? [param] : [])); else Pages.notFound();
+  },
+
+  alignActiveNav() {
+    const strip = $('#navScroll');
+    if (!strip || !matchMedia('(min-width: 1241px)').matches) return;
+    const active = strip.querySelector('a.active');
+    if (!active) return;
+    const a = active.getBoundingClientRect();
+    const s = strip.getBoundingClientRect();
+    if (a.left < s.left) strip.scrollLeft -= (s.left - a.left) + 12;
+    else if (a.right > s.right) strip.scrollLeft += (a.right - s.right) + 12;
+    App.updateNavButtons();
+  },
+
+  scrollNav(direction) {
+    const strip = $('#navScroll');
+    if (!strip) return;
+    const first = strip.querySelector('a');
+    const gap = parseFloat(getComputedStyle(strip).columnGap) || 0;
+    const step = first ? Math.round((first.getBoundingClientRect().width + gap) * 2) : 220;
+    const max = strip.scrollWidth - strip.clientWidth;
+    const left = Math.max(0, Math.min(max, strip.scrollLeft + direction * step));
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    strip.scrollTo({ left, behavior });
+    App.updateNavButtons();
+  },
+
+  updateNavButtons() {
+    const strip = $('#navScroll'), prev = $('#navPrev'), next = $('#navNext');
+    if (!strip || !prev || !next) return;
+    const max = strip.scrollWidth - strip.clientWidth;
+    prev.disabled = strip.scrollLeft <= 1;
+    next.disabled = strip.scrollLeft >= max - 1;
   },
 
   refreshHeader() {
@@ -29,9 +63,21 @@ const App = {
   init() {
     UI.initTheme();
     UI.iceLogoClick();
-    $('#nav').innerHTML = NAV.map(([p, t]) => `<a href="#/${p}" data-p="${p}">${t}</a>`).join('')
-      + `<a href="${CONFIG.shop}" target="_blank" rel="noopener" class="nav-ext">Магазин <i>↗</i></a>`;
+    const navLinks = NAV.map(([p, t]) => {
+      if (p === 'shop') return `<a class="nav-shop" href="${CONFIG.shop}" target="_blank" rel="noopener">${t} <i aria-hidden="true">↗</i></a>`;
+      return `<a href="#/${p}" data-p="${p}">${t}</a>`;
+    }).join('');
+    $('#nav').innerHTML = `<div class="nav-scroll-wrap">
+        <button class="nav-scroll-btn nav-scroll-prev" id="navPrev" type="button" aria-label="Предыдущие вкладки">‹</button>
+        <div class="nav-scroll" id="navScroll">${navLinks}</div>
+        <button class="nav-scroll-btn nav-scroll-next" id="navNext" type="button" aria-label="Следующие вкладки">›</button>
+      </div>`;
     $('#burger').onclick = () => $('#nav').classList.toggle('open');
+    $('#navPrev').onclick = () => App.scrollNav(-1);
+    $('#navNext').onclick = () => App.scrollNav(1);
+    $('#navScroll').addEventListener('scroll', App.updateNavButtons, { passive: true });
+    addEventListener('resize', App.updateNavButtons, { passive: true });
+    requestAnimationFrame(App.updateNavButtons);
     const onScroll = () => {
       const scrolled = scrollY > 8;
       const h = $('#header');

@@ -1,5 +1,65 @@
 /* ================= FROSTRIX — верстка для телефонов ================= */
 
+/* Шапка: крупнее, вкладки по центру, заметные стрелки по краям */
+@media (min-width: 1241px) {
+  .header-inner { padding-top: 16px; padding-bottom: 16px; }
+  .header-actions { margin-left: 0; }
+  .nav { min-width: 0; flex: 0 1 auto; flex-wrap: nowrap; overflow: visible; margin: 0 auto; }
+  .nav-scroll-wrap { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; }
+  .nav-scroll {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 1 740px;
+    max-width: 740px;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    padding: 6px 0 9px;
+    scroll-behavior: smooth;
+  }
+  .nav-scroll a { flex: 0 0 auto; white-space: nowrap; padding: 12px 15px; font-size: 16px; font-weight: 700; }
+  .nav-scroll a::after { left: 15px; right: 15px; }
+  .nav-scroll a.nav-shop i { font-style: normal; margin-left: 3px; color: var(--gold-deep); }
+  .nav-scroll-btn {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--gold);
+    border-radius: 9px;
+    background: linear-gradient(145deg, #ffb347, var(--gold-deep));
+    color: #fffaf0;
+    font: 800 19px/1 var(--font);
+    text-shadow: 0 1px 1px rgba(120, 50, 0, .35);
+    box-shadow: 0 0 0 2px rgba(242, 138, 22, .12), 0 3px 8px -3px rgba(216, 91, 11, .7), inset 0 1px 0 rgba(255,255,255,.55);
+    cursor: pointer;
+    transition: transform .18s, box-shadow .2s, filter .2s, opacity .2s;
+  }
+  .nav-scroll-btn:hover:not(:disabled) {
+    filter: brightness(1.08) saturate(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 3px rgba(242, 138, 22, .18), 0 6px 12px -4px rgba(216, 91, 11, .75), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .nav-scroll-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 5px -3px rgba(216, 91, 11, .7), inset 0 2px 4px rgba(120, 50, 0, .25);
+  }
+  .nav-scroll-btn:disabled {
+    opacity: .4;
+    cursor: default;
+    filter: grayscale(.35);
+    box-shadow: none;
+  }
+}
+@media (max-width: 1240px) {
+  .nav-scroll-wrap { display: flex; flex-direction: column; width: 100%; }
+  .nav-scroll { display: flex; flex-direction: column; width: 100%; overflow: visible; }
+  .nav-scroll-btn { display: none; }
+}
+
 /* Шапка: компактный логотип и действия без выхода за экран */
 @media (max-width: 480px) {
   .header-inner { padding: 10px 12px; gap: 8px; }
@@ -42,7 +102,7 @@
   .hero { gap: 18px; padding: 16px 0 24px; }
   .hero-title { font-size: clamp(32px, 9.5vw, 40px); margin: 10px 0 12px; }
   .hero-sub { font-size: 15.5px; }
-  .brand-emblem { width: min(72vw, 240px); }
+  .brand-emblem { width: min(62vw, 230px); }
 
   .socials { margin: 20px 0; }
   .social-row { display: grid; grid-template-columns: 1fr; gap: 9px; }

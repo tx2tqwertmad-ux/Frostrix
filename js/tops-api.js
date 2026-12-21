@@ -9,9 +9,9 @@ const TopsAPI = {
   // Какой board из ajLeaderboards соответствует какому блоку на сайте.
   // ВАЖНО: поменяй строки ниже на реальные имена из /plugins/ajLeaderboards/config.yml
   boardMap: {
-    kills:  'kills',
-    online: 'playtime',
-    frostix:'coins'
+    kills:  'statistic_player_kills',
+    online: 'statistic_hours_played',
+    frostix:'vaut_eco_balance'
   },
 
   cacheKey: 'frx_tops_cache_v1',
@@ -27,22 +27,43 @@ const TopsAPI = {
   normalize(raw) {
     if (!raw || typeof raw !== 'object') return null;
 
+    // Если имя борда в API отличается от boardMap — находим его по смыслу имени.
+    const pickBoard = (boardId) => {
+      const configured = this.boardMap[boardId];
+      if (configured && Array.isArray(raw[configured]) && raw[configured].length) return configured;
+
+      const patterns = {
+        kills:   /kill|убий|убив/i,
+        online:  /playtime|hours|time|online|врем/i,
+        frostix: /balance|coins|money|eco|монет/i
+      };
+      const keys = Object.keys(raw).filter(k =>
+        k !== 'meta' && Array.isArray(raw[k]) && raw[k].length);
+      const found = keys.find(k => patterns[boardId] && patterns[boardId].test(k));
+      return found || configured;
+    };
+
     const mk = (boardId, meta) => {
-      const boardName = this.boardMap[boardId];
+      const boardName = pickBoard(boardId);
       const list = Array.isArray(raw[boardName]) ? raw[boardName] : [];
       const src = TOPS.find(t => t.id === boardId) || TOPS[0];
+      const reward = (src.rows[0] && src.rows[0][2]) || 'Награда не предусмотрена';
 
-      const rows = list
+      const liveRows = list
         .map(r => ({
           // ex-style результат может приходить как "name=...&uuid=..." — берём ник оттуда
-          name: (this.nameFromExtras(r.extra || r.extras) || r.name || r.namecache || r.displaynamecache || r.uuid || r.id || 'Игрок').toString(),
+          name: String(this.nameFromExtras(r.extra || r.extras) || r.name || r.namecache || r.displaynamecache || r.uuid || r.id || 'Игрок')
+            .replace(/§[0-9a-fk-orx]/gi, '').trim(),
           value: Number(r.value ?? 0),
-          reward: (src.rows[0] && src.rows[0][2]) || 'Награда не предусмотрена'
+          reward
         }))
         .filter(r => r.name && isFinite(r.value))
         .sort((a, b) => b.value - a.value)
         .slice(0, 10)
         .map(r => [r.name, r.value, r.reward]);
+
+      // Если по этому борду данных нет — показываем демо, но не ломаем карусель
+      const rows = liveRows.length ? liveRows : (src.rows || []).slice(0, 10);
 
       return {
         id: src.id,
@@ -54,14 +75,12 @@ const TopsAPI = {
         note: src.note,
         rows,
         updatedAt: meta?.datestamp || null,
-        live: true
+        live: liveRows.length > 0
       };
     };
 
     const meta = raw.meta || null;
-    const result = ['kills', 'online', 'frostix'].map(id => mk(id, meta)).filter(t => t.rows.length);
-
-    return result.length === 3 ? result : null;
+    return ['kills', 'online', 'frostix'].map(id => mk(id, meta));
   },
 
   nameFromExtras(extra) {

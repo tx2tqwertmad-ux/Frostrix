@@ -27,8 +27,102 @@ const NAV = [
   ['csp',   'ЧСП'],
   ['ideas', 'Идеи'],
   ['tops',  'Топы'],
-  ['helper','Стать Helper']
+  ['mods',  'Моды'],
+  ['helper','Стать Helper'],
+  ['team','Команда'],
+  ['appeals','Апелляции'],
+  ['shop','Магазин']
 ];
+
+/* ---------- АПЕЛЛЯЦИИ НА РАЗБАН ---------- */
+const APPEAL_MIN_WORDS = 20;
+const APPEAL_REASONS = [
+  'Запрещённое ПО / чит-клиент',
+  'Макросы, авто клик или автоматизация',
+  'Подсветка игроков / X-Ray',
+  'Оскорбления или токсичность',
+  'Обход бана / связанный аккаунт',
+  'Нарушение правил PvP/PvE',
+  'Другое'
+];
+const APPEAL_TIPS = [
+  'Укажи ник, под которым игрок был заблокирован. Если бан был выдан за связанный аккаунт — упомяни и его.',
+  'Опиши ситуацию своими словами: что произошло, когда и почему, по твоему мнению, бан был ошибочным.',
+  'Если есть видео, скриншот или лог — добавь ссылку. Без доказательств апелляцию рассмотреть сложнее.',
+  'Оставь контакт в Telegram: администрация должна иметь возможность задать уточняющий вопрос.',
+  'Повторные апелляции без новых доказательств рассматриваться не будут.'
+];
+
+/* ---------- КОМАНДА ПРОЕКТА ---------- */
+/* avatar: оставь пустым '' — тогда покажется стандартная «голова» MC.
+   Если у владельца есть свой аватар на сайте, он подставится автоматически. */
+const TEAM = {
+  owners: [
+    { nick: 'tufhj',      name: 'Даня',   role: 'Владелец', avatar: '' },
+    { nick: 'gamemk310',  name: 'Артём',  role: 'Владелец', avatar: '' },
+    { nick: 'Tikhonya',   name: 'Тихоня', role: 'Владелец', avatar: '' }
+  ]
+};
+const TEAM_NOTE = 'Здесь перечислены только владельцы проекта. Модераторы, хелперы и другие роли в этом списке не указываются.';
+
+/* ---------- РАЗРЕШЁННЫЕ И ЗАПРЕЩЁННЫЕ МОДЫ ---------- */
+const MODS_UPDATED = '17.12.2026';
+const MODS_EXCEPTION_LINK = 'http://vk.com/staff_funtime';
+const MODS_NOTE = `Зайти на сервер можно с любого ПК лаунчера Minecraft версий ${CONFIG.javaVersions}. Моды не являются обязательными к установке, а лишь дополняют игровой процесс по Вашему желанию, поэтому лежат на ответственности игрока. Если Вы считаете, что Вас заблокировали ложно, можно подать апелляцию и обжаловать блокировку.`;
+const MODS_DEFAULT = {
+  updatedAt: new Date(2026, 11, 17, 12, 0, 0).getTime(),
+  note: MODS_NOTE,
+  allowed: [
+    { id: 'macro', title: 'Кликеры, макросы и другие моды в рамках свода правил', desc: 'https://forum.funtime.su/allowed-automation', mods: ['TapeMouse', 'AutoClanInvest', 'AutoTrade', 'AutoTransfer', 'TopkaAutoDrop', 'AutoDrop', 'AutoEat', 'MacroKeybinds'] },
+    { id: 'visual', title: 'Моды и клиенты с визуальными эффектами', desc: 'Изменяют картину мира и т.п.', mods: ['PulseVisuals', 'TopkaClient', 'CustomBlockOverlay', 'TrajectoryGuard', 'ViewModel-Changer', 'Do a Barrel Roll', 'MoonLightClient', 'SoupApi (SoupVisuals)', 'SoupBetter', 'PhantomVisuals', 'Mytheria', 'KastrixVisuals', 'RivalVisuals', 'DestraVisuals', 'ReallyVisuals', 'GammaUtils', 'Stark Helper', 'FlyVisuals', 'TheCartel', 'FillVisuals', 'RainVisuals', 'NextVisuals'] },
+    { id: 'other-allowed', title: 'Иные моды, разрешённые администрацией проекта', desc: '', mods: ['rct', 'PRIME PARTS', 'Chunks fade in', "berdinskiybear's armor hud", 'AntiGhost', 'TopkaTags', 'ContainerSearcher', 'ItemLocks', "Giselbaer's Durability Viewer", 'MiniHUD', 'TopkaHealth', 'ExitLag', 'Abstract', 'Custom FOV', 'Show Yourself', 'Jade', 'JJElytraSwap', 'InventoryCleaner', 'VisualRatio', 'AxolotlClient', 'ItemScroller', 'NoHurtCam', 'LavaClearWater', 'BetterHitReg', 'ZakoHealthIndicator', 'Pearl Trajectory', 'wWaypoints', 'Feather Client', 'Opponent Armor Indicator', 'ZakoOpt', 'Recorder Ingame', 'Streake', 'millida'] }
+  ],
+  banned: [
+    { id: 'record', title: 'Моды для записи игры, за исключением пользователей, имеющих разрешение', desc: '', mods: ['ReplayMod', 'IsometricRender', 'CmdCam', 'WorldDownloader', 'Flashback'] },
+    { id: 'gather', title: 'Моды для добычи и использования предметов/ресурсов без участия игрока', desc: 'https://forum.funtime.su/allowed-automation', mods: ['AutoMining', 'ReplantingCrops', 'AutoHarvest', 'Reap', 'Tweakeroo', 'AutoFish', 'Accurate Block Placement', 'Baritone'] },
+    { id: 'highlight', title: 'Моды для подсветки игроков/мобов/блоков/предметов вне зоны видимости игрока', desc: '', mods: ['Player Spotlight', 'AucHelper', 'ChestTracker', 'Friend Highlighter', 'Donut Auctions', 'XRay', 'DiamondGen', 'FreeCam', 'BaseFinder', 'TrueSight', 'МиниКарты (исключения для карт от Lunar Client)', 'Neat', 'MobHealthBar', 'Litematica\\Schematica', 'block-entity-tooltip', 'WorldEdit', 'Better PVP', 'WorldDownloader', 'RemoveBlindness (и его аналоги)', 'Re:Entity Outline', 'AntiInvis', 'Cooldowns HUD (UseTracker)', 'CheatUtils', 'No Darkness Effect (removewardeneffect)', 'funtime-ah-helper'] },
+    { id: 'auto-server', title: 'Моды для автоматического использования функционала сервера, дающие существенное преимущество', desc: '', mods: ['AutoBuy (и его аналоги)', 'AutoSell (и его аналоги)', 'AutoCasino', 'AutoPilot'] },
+    { id: 'auto-pvp', title: 'Моды для автоматизации ПВП, использования предметов, а также доступа к инвентарю без его открытия', desc: '', mods: ['InventoryControlTweaks', 'AutoLeave', 'Foodslot', 'Quickstack', 'ItemSwap', 'Movement in GUI', 'FasterBlockPlacement', 'Firework Helper', 'Effortless Building', 'InvMove', 'Inventory Profiles Next', 'autojumpreset'] },
+    { id: 'pvp-conditions', title: 'Моды, изменяющие условия PvP игрока', desc: '', mods: ["Dont Heat Teammates", "Don't hit teammates", 'CleanCut', 'AutoAttack', 'AutoAim'] },
+    { id: 'other', title: 'Иные моды, запрещенные администрацией проекта', desc: '', mods: ['FeverVisuals', 'LuminarVisuals', 'Ascart', 'Badlion Client', 'Эмуляторы/лаунчеры для мобильных устройств (Pojav, FCL и т.п.)', 'SimpleVisuals', 'SoupApi (версии ниже 3.0.0)', 'WaveVisuals', 'ClientCommands', 'Взломанные версии мультимодификаций', 'Самостоятельно модифицированные мультимодификации'] }
+  ],
+  text: [
+    'Некоторые сборки модов или клиенты могут содержать в себе запрещённый функционал/модификации, которые могут предоставлять нечестное преимущество над другими игроками.',
+    'Под запрещённый функционал попадают вышеперечисленные запрещённые моды, а также модификации, в которых реализованы подобные методы:',
+    '• Функция мода/ресурспака добавляет возможность подсветки/маркировки/отображения игроков, блоков, мобов, предметов (в том числе и на аукционе), что даёт существенное преимущество для пользователя модификации. Например, мини-карты с маркировкой игроков или подсветка игроков в невидимости.',
+    '• Функция мода даёт возможность упрощённого взаимодействия с внутренним функционалом сервера либо же не требует участия игрока для совершения тех или иных действий. Например, AutoBuy.',
+    '• Функции мода позволяют выполнять действия/использовать предметы* во время PvP без открытия инвентаря, что невозможно реализовать обычному игроку.',
+    '**Исключение - смена талисманов во второстепенной руке. Подробнее узнать можно - тут (нажми на меня)',
+    '• Иные модификации и функционалы, которые являются интерпретацией чит-функций либо же их аналогами.',
+    '• В случае если вы пользуетесь не одобренной мультимодификацией (визуалы), содержащая функционал под PvP\\PvE проекта, то данная модификация является запрещенной.',
+    'Если Вы не уверены в том, не является ли Ваша модификация запрещённой, лучше не пользуйтесь ею.'
+  ]
+};
+
+/* Старые списки вида ['Mod', ...] приводим к категориям. */
+function normalizeMods(raw) {
+  if (!raw || !Array.isArray(raw.allowed) || !Array.isArray(raw.banned)) {
+    return JSON.parse(JSON.stringify(MODS_DEFAULT));
+  }
+  const conv = (arr, fallbackTitle) => {
+    if (!arr.length || typeof arr[0] === 'string') {
+      return arr.length ? [{ id: 'legacy', title: fallbackTitle, desc: '', mods: arr.slice() }] : [];
+    }
+    return arr.map((g, i) => ({
+      id: g.id || ('group-' + i),
+      title: g.title || 'Категория ' + (i + 1),
+      desc: g.desc || '',
+      mods: Array.isArray(g.mods) ? g.mods.slice() : []
+    }));
+  };
+  return {
+    updatedAt: raw.updatedAt || MODS_DEFAULT.updatedAt,
+    note: raw.note || MODS_DEFAULT.note,
+    allowed: conv(raw.allowed, 'Разрешённые моды'),
+    banned: conv(raw.banned, 'Запрещённые моды'),
+    text: Array.isArray(raw.text) && raw.text.length ? raw.text.slice() : MODS_DEFAULT.text.slice()
+  };
+}
 
 /* ---------- ПРАВИЛА ---------- */
 const RULES_UPDATED = '1 октября 2026 в 00:00 МСК';

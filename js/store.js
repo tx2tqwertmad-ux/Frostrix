@@ -74,6 +74,7 @@ const ROLES = {
     { id: 4, type: 'bug', status: 'fixed', author: 'DeadPixel', created: now - 12 * day, text: 'В /daily ключ от минного поля не приходит после покупки.' }
   ]);
   Store.set('applications', []);
+  Store.set('appeals', []);
   Store.set('media', [
     { id: 'm1', userId: 'u_kry', nick: 'Kryogen', links: [{ url: 'https://www.youtube.com/shorts/abc123', platform: 'YouTube', key: 'yt:abc123', views: 18200 }], status: 'accepted', reward: 21840, created: now - 20 * day },
     { id: 'm2', userId: 'u_ice', nick: 'IceWalker', links: [{ url: 'https://www.tiktok.com/@ice/video/7712345', platform: 'TikTok', key: 'tt:7712345', views: 9400 }], status: 'accepted', reward: 9400, created: now - 11 * day }
@@ -86,5 +87,8 @@ const DB = {
   blacklist: () => Store.get('blacklist', []),    saveBlacklist: v => Store.set('blacklist', v),
   ideas: () => Store.get('ideas', []),            saveIdeas: v => Store.set('ideas', v),
   apps: () => Store.get('applications', []),      saveApps: v => Store.set('applications', v),
-  media: () => Store.get('media', []),            saveMedia: v => Store.set('media', v)
+  appeals: () => Store.get('appeals', []),        saveAppeals: v => Store.set('appeals', v),
+  media: () => Store.get('media', []),            saveMedia: v => Store.set('media', v),
+  mods: () => normalizeMods(Store.get('mods', MODS_DEFAULT)),
+  saveMods: v => Store.set('mods', normalizeMods(v))
 };

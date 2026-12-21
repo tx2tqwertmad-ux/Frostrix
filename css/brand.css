@@ -3,12 +3,12 @@
    Permanent brand palette; seasonal effects stay independent.
    ========================================================= */
 :root {
-  --bg: #fff8ed;
-  --bg2: #f8ead5;
-  --surface: #fffdf8;
-  --ink: #493021;
-  --muted: #92745e;
-  --line: #ead7bd;
+  --bg: #fffaf1;
+  --bg2: #f8efdf;
+  --surface: #fffefa;
+  --ink: #473024;
+  --muted: #8b735f;
+  --line: #eadcc8;
   --gold: #f28a16;
   --gold-deep: #d85b0b;
   --gold-soft: #ffebc8;
@@ -21,15 +21,12 @@
 
 html, body { color: var(--ink); }
 body {
-  background:
-    radial-gradient(900px 500px at 88% -10%, rgba(255, 190, 104, .25), transparent 62%),
-    radial-gradient(720px 440px at -10% 28%, rgba(247, 226, 194, .55), transparent 64%),
-    var(--bg);
+  background: linear-gradient(180deg, #fffcf5 0%, #fdf7ec 100%);
 }
 
 /* Header, navigation and brand */
 .header {
-  background: rgba(255, 248, 237, .90);
+  background: rgba(255, 252, 245, .90);
   border-bottom-color: rgba(222, 174, 122, .22);
 }
 .header.scrolled {
@@ -44,6 +41,26 @@ body {
 .nav a::after { background: linear-gradient(90deg, #f28a16, #e85b08); }
 .nav a.active { color: #b94b0b; }
 .nav-ext i { color: var(--gold-deep); }
+
+/* Light theme: warm orange title flowing like water */
+@keyframes frxHeroWave {
+  0%   { background-position: 0% 50%, -60% 50%; }
+  50%  { background-position: 100% 50%, 160% 50%; }
+  100% { background-position: 0% 50%, -60% 50%; }
+}
+[data-theme="light"] .hero-title,
+[data-theme="light-garland"] .hero-title {
+  background-image:
+    linear-gradient(110deg, #b94b0b 0%, #e8750d 18%, #f28a16 36%, #ffc766 50%, #f28a16 64%, #e8750d 82%, #b94b0b 100%),
+    linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .42) 50%, transparent 62%);
+  background-size: 220% 100%, 160% 100%;
+  background-repeat: no-repeat;
+  animation: frxHeroWave 7.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="light"] .hero-title,
+  [data-theme="light-garland"] .hero-title { animation: none; background-position: 50% 50%; }
+}
 
 /* Primary actions — vivid citrus orange, polished highlight and a warm hover glow */
 .btn-primary {
