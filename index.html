@@ -9,7 +9,9 @@
       try {
         var t = localStorage.getItem('frx_theme');
         if (t) t = JSON.parse(t);
-        if (['light', 'light-garland', 'dark', 'dark-garland'].indexOf(t) === -1) t = 'light';
+        if (t === 'light-garland') t = 'light';
+        else if (t === 'dark-garland') t = 'dark';
+        if (['light', 'dark'].indexOf(t) === -1) t = 'light';
         document.documentElement.setAttribute('data-theme', t);
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
@@ -38,6 +40,7 @@
   <link rel="stylesheet" href="css/tops-luxe.css">
   <link rel="stylesheet" href="css/brand.css">
   <link rel="stylesheet" href="css/phone.css">
+  <link rel="stylesheet" href="css/redesign.css">
 </head>
 <body>
   <div class="preloader" id="preloader" aria-hidden="true">
@@ -70,35 +73,6 @@
         </button>
         <div class="header-user" id="headerUser"></div>
         <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-    <div class="garland" id="garland" aria-hidden="true">
-      <div class="garland-wire"></div>
-      <div class="garland-bulbs">
-        <span class="g-bulb c-red"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-gold"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-blue"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-green"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-pink"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-cyan"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-gold"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-red"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-blue"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-green"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-pink"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-gold"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-cyan"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-red"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-blue"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-green"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-gold"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-pink"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-cyan"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-red"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-blue"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-green"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-gold"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
-        <span class="g-bulb c-pink"><i class="g-cap"></i><i class="g-glow"></i><i class="g-drop"></i></span>
       </div>
     </div>
   </header>

@@ -274,16 +274,6 @@ details summary { cursor: pointer; font-weight: 700; color: var(--gold-deep); }
 .hero {
   position: relative;
 }
-.hero::before {
-  content: "❄";
-  position: absolute;
-  top: 4px;
-  left: -12px;
-  color: rgba(112, 178, 219, .22);
-  font-size: 34px;
-  pointer-events: none;
-  transform: rotate(-12deg);
-}
 .hero-title {
   text-shadow: 0 8px 28px rgba(110, 174, 211, .08);
 }
@@ -462,40 +452,11 @@ details summary { cursor: pointer; font-weight: 700; color: var(--gold-deep); }
   place-items: end center;
   isolation: isolate;
 }
-/* мягкая тень на «полу» под персонажем */
-.brand-emblem::before {
-  content: "";
-  position: absolute;
-  left: 14%;
-  right: 14%;
-  bottom: -1%;
-  height: 7%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(40, 84, 118, .30), rgba(40, 84, 118, 0) 70%);
-  filter: blur(4px);
-  z-index: -1;
-  animation: mascotShadow 4.8s ease-in-out infinite;
-}
 .brand-emblem img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform-origin: 50% 100%;
-  filter: drop-shadow(0 14px 16px rgba(58, 112, 151, .22));
-  animation: mascotIdle 4.8s ease-in-out infinite;
-  will-change: transform;
-}
-@keyframes mascotIdle {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-9px) rotate(-.8deg); }
-}
-@keyframes mascotShadow {
-  0%, 100% { transform: scaleX(1); opacity: 1; }
-  50% { transform: scaleX(.88); opacity: .7; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .brand-emblem img, .brand-emblem::before { animation: none !important; }
 }
 @media (max-width: 900px) {
   .brand-emblem { width: min(62vw, 280px); order: -1; }

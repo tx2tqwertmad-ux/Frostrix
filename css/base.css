@@ -17,7 +17,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: auto; }
 body {
   font-family: var(--font);
   color: var(--ink);
@@ -25,7 +25,7 @@ body {
     radial-gradient(900px 500px at 85% -10%, var(--gold-soft), transparent 60%),
     radial-gradient(700px 400px at -10% 30%, #eaf5ff, transparent 60%),
     var(--bg);
-  background-attachment: fixed;
+  background-attachment: scroll;
   line-height: 1.55;
   min-height: 100vh;
   display: flex; flex-direction: column;
@@ -46,7 +46,7 @@ a:hover { text-decoration: underline; }
 ::selection { background: var(--gold-soft); }
 
 /* Шапка */
-.header { position: sticky; top: 0; z-index: 50; background: rgba(255, 253, 245, .82); backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color .25s, box-shadow .25s; }
+.header { position: sticky; top: 0; z-index: 50; background: rgba(255, 253, 245, .95); border-bottom: 1px solid transparent; transition: border-color .25s, box-shadow .25s; }
 .header.scrolled { border-color: var(--line); box-shadow: 0 6px 20px -14px rgba(120, 85, 0, .4); }
 .header-inner { max-width: 1320px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 22px; }
 .logo { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 800; font-size: 22px; }
@@ -184,16 +184,6 @@ body {
   filter: drop-shadow(0 5px 9px rgba(48, 105, 145, .28));
 }
 .logo:hover .logo-mark { transform: scale(1.06); }
-.logo-mark::after {
-  content: "❄";
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  color: #fff;
-  font-size: 16px;
-  text-shadow: 0 1px 5px rgba(74, 151, 198, .75);
-  pointer-events: none;
-}
 @media (max-width: 560px) {
   .logo-mark { width: 52px; height: 52px; flex-basis: 52px; }
 }

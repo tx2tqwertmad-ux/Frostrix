@@ -43,8 +43,10 @@ function mediaMultiplier(user) {
 
 const Pages = {
   view(html) {
+    document.body.classList.remove('frx-home', 'frx-anim-ready');
+    if (Pages._homeCleanup) { Pages._homeCleanup(); Pages._homeCleanup = null; }
     $('#app').innerHTML = `<div class="page">${html}</div>`;
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: 'instant' });
     return $('#app');
   },
   head(chip, title, sub, action = '') {
@@ -55,44 +57,309 @@ const Pages = {
   home() {
     const s = CONFIG.social;
     const app = Pages.view(`
-      <section class="hero">
-        <div class="hero-text">
-          <span class="chip">Frostrix - новый анархический сервер</span>
-          <h1 class="hero-title">Добро пожаловать на Frostrix</h1>
-          <p class="hero-sub">Свобода без привилегий и готовых сценариев: строй, сражайся, торгуй и решай сам, каким будет твой путь. Здесь всё решается игроками — заходи и напиши свою историю с первого блока.</p>
-        </div>
-        <div class="brand-emblem" aria-hidden="true">
-          <img src="assets/frostrix-character.webp" alt="" width="760" height="842" decoding="async" fetchpriority="high">
-        </div>
-      </section>
+      <div class="hero-stage">
+        <section class="hero-window" id="heroWindow">
+          <canvas class="hero-particles" id="heroParticles" aria-hidden="true"></canvas>
+          <div class="hero-text">
+            <h1 class="hero-title">Добро пожаловать на Frostrix</h1>
+            <p class="hero-sub">Свобода без привилегий и готовых сценариев: строй, сражайся, торгуй и решай сам, каким будет твой путь. Здесь всё решается игроками — заходи и напиши свою историю с первого блока.</p>
+            <div class="hero-cta">
+              <button class="btn btn-primary btn-lg" id="heroToConnect" type="button">Подключиться <span class="btn-arrow" aria-hidden="true">↓</span></button>
+              <a class="btn btn-ghost btn-lg" href="#/rules">Правила сервера</a>
+            </div>
+          </div>
+          <div class="brand-emblem" aria-hidden="true">
+            <img src="assets/frostrix-character.webp" alt="" width="760" height="842" decoding="async" fetchpriority="high">
+          </div>
+        </section>
 
-      <section class="connect panel">
-        <div class="connect-title"><h2>Подключение</h2></div>
-        <div class="connect-grid">
-          <div><span class="muted">Айпи</span><b>${Util.esc(CONFIG.ip)}</b></div>
-          <div><span class="muted">Java</span><b>${Util.esc(CONFIG.javaVersions)}</b></div>
-          <div><span class="muted">Bedrock</span><b>${Util.esc(CONFIG.bedrockVersions)}</b></div>
-        </div>
-        <button class="btn btn-primary btn-lg" id="copyIp">Копировать айпи</button>
-      </section>
+        <section class="connect-window" id="connectWindow">
+          <div class="connect-head">
+            <span class="chip">Подключение к серверу</span>
+            <h2>Заходи на Frostrix прямо сейчас</h2>
+            <p>Скопируй адрес и подключайся с Java или Bedrock — всё готово к старту.</p>
+          </div>
+          <div class="connect panel">
+            <div class="connect-title"><h2>Адрес сервера</h2></div>
+            <div class="connect-grid">
+              <div><span class="muted">Айпи</span><b>${Util.esc(CONFIG.ip)}</b></div>
+              <div><span class="muted">Java</span><b>${Util.esc(CONFIG.javaVersions)}</b></div>
+              <div><span class="muted">Bedrock</span><b>${Util.esc(CONFIG.bedrockVersions)}</b></div>
+            </div>
+            <button class="btn btn-primary btn-lg" id="copyIp" type="button">Копировать айпи</button>
+          </div>
+          <div class="socials">
+            <h2>Наши соцсети</h2>
+            <div class="social-row">
+              <a class="social" href="${s.vk}" target="_blank" rel="noopener"><i>VK</i>ВКонтакте</a>
+              <a class="social" href="${s.telegram}" target="_blank" rel="noopener"><i>TG</i>Telegram</a>
+              <a class="social" href="${s.discord}" target="_blank" rel="noopener"><i>DS</i>Discord</a>
+            </div>
+          </div>
+          <button class="sections-peek" id="sectionsPeek" type="button">Меню разделов <span aria-hidden="true">↓</span></button>
+        </section>
+      </div>
 
-      <section class="socials">
-        <h2>Наши соцсети</h2>
-        <div class="social-row">
-          <a class="social" href="${s.vk}" target="_blank" rel="noopener"><i>VK</i>ВКонтакте</a>
-          <a class="social" href="${s.telegram}" target="_blank" rel="noopener"><i>TG</i>Telegram</a>
-          <a class="social" href="${s.discord}" target="_blank" rel="noopener"><i>DS</i>Discord</a>
+      <section class="sections-window" id="sectionsWindow">
+        <div class="sections-head">
+          <span class="chip">Навигация</span>
+          <h2>Разделы сайта</h2>
+          <p>Выбери нужный раздел — всё под рукой.</p>
         </div>
-      </section>
-
-      <section class="grid-links">
-        ${[['rules','Правила','Свод положений для всех игроков'],['title','Титул','Собери свой титул с градиентом'],['media','Медиа','Снимай ролики и получай Фростиксы'],
-           ['tops','Топы','Три главных рейтинга сервера'],['ideas','Идеи','Предложи идею или сообщи о недочёте'],['helper','Стать Helper','Заявка в команду проекта']]
-          .map(([p, t, d]) => `<a class="link-card" href="#/${p}"><b>${t}</b><span>${d}</span></a>`).join('')}
+        <div class="grid-links">
+          ${NAV.filter(([p]) => p !== 'home').map(([p, t]) => {
+            const desc = {
+              rules: 'Свод положений для всех игроков', voice: 'Общайся голосом с командой',
+              title: 'Собери свой титул с градиентом', media: 'Снимай ролики и получай Фростиксы',
+              csp: 'Раздел ЧСП и разбирательств', ideas: 'Предложи идею или сообщи о недочёте',
+              tops: 'Три главных рейтинга сервера', mods: 'Разрешённые и запрещённые моды',
+              helper: 'Заявка в команду проекта', team: 'Состав администрации Frostrix',
+              appeals: 'Обжалование блокировки', shop: 'Официальный магазин проекта'
+            }[p] || 'Открыть раздел';
+            if (p === 'shop') return `<a class="link-card" href="${CONFIG.shop}" target="_blank" rel="noopener"><b>${t}</b><span>${desc}</span></a>`;
+            return `<a class="link-card" href="#/${p}"><b>${t}</b><span>${desc}</span></a>`;
+          }).join('')}
+        </div>
       </section>`);
+    document.body.classList.add('frx-home', 'frx-anim-ready');
+
+    const heroWin = $('#heroWindow', app);
+    const connectWin = $('#connectWindow', app);
+    const sectionsWin = $('#sectionsWindow', app);
+    const wins = [heroWin, connectWin, sectionsWin];
+    const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const overlayOpen = () => !!document.querySelector('.overlay');
+    const syncHeaderH = () => {
+      const h = Math.round($('#header').getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--frx-header-h', h + 'px');
+    };
+    syncHeaderH();
+    const headerH = () => Math.max(
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--frx-header-h')) || 0,
+      $('#header').getBoundingClientRect().height
+    );
+    const tops = () => wins.map((el, i) => i === 0 ? 0
+      : Math.max(0, el.getBoundingClientRect().top + scrollY - headerH()));
+    const nearest = () => {
+      const t = tops();
+      let best = 0;
+      for (let i = 1; i < t.length; i++) {
+        if (Math.abs(t[i] - scrollY) < Math.abs(t[best] - scrollY)) best = i;
+      }
+      return best;
+    };
+
+    let active = 0;
+    let locked = 0;
+    let tweenRaf = 0;
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const animateTo = (target, instant) => {
+      cancelAnimationFrame(tweenRaf);
+      if (instant || reduce()) { window.scrollTo(0, target); return; }
+      const start = scrollY;
+      const delta = target - start;
+      const t0 = performance.now();
+      const dur = 680;
+      const frame = now => {
+        const p = Math.min(1, (now - t0) / dur);
+        window.scrollTo(0, start + delta * ease(p));
+        if (p < 1) tweenRaf = requestAnimationFrame(frame);
+      };
+      tweenRaf = requestAnimationFrame(frame);
+    };
+    const goTo = (idx, instant) => {
+      active = Math.max(0, Math.min(wins.length - 1, idx));
+      locked = Date.now();
+      animateTo(tops()[active], instant);
+    };
+    const step = dir => goTo(active + dir);
+    active = nearest();
+
+    /* Плавные переходы между окнами: колесико, свайп пальцем и кнопки */
+    let wheelAcc = 0;
+    const onWheel = e => {
+      if (!document.body.classList.contains('frx-home')) return cleanup();
+      if (overlayOpen() || reduce()) return;
+      const now = Date.now();
+      if (now - locked < 820) { wheelAcc = 0; e.preventDefault(); return; }
+      // В последнем окне вниз — обычная прокрутка по карточкам разделов
+      if (active === wins.length - 1 && e.deltaY > 0) { wheelAcc = 0; return; }
+      if (active === 0 && e.deltaY < 0) { wheelAcc = 0; e.preventDefault(); return; }
+      e.preventDefault();
+      wheelAcc += e.deltaY;
+      if (Math.abs(wheelAcc) < 22) return;
+      const dir = wheelAcc > 0 ? 1 : -1;
+      wheelAcc = 0;
+      if (active + dir >= 0 && active + dir < wins.length) step(dir);
+    };
+    let touchY = null;
+    const onTouchStart = e => {
+      if (!document.body.classList.contains('frx-home')) return cleanup();
+      touchY = e.touches[0]?.clientY ?? null;
+    };
+    const onTouchMove = e => {
+      if (touchY === null || !document.body.classList.contains('frx-home')) return;
+      const dy = touchY - (e.touches[0]?.clientY ?? touchY);
+      if (active < wins.length - 1 || dy < 0) e.preventDefault();
+    };
+    const onTouchEnd = e => {
+      if (touchY === null) return;
+      const dy = touchY - (e.changedTouches[0]?.clientY ?? touchY);
+      touchY = null;
+      if (!document.body.classList.contains('frx-home') || overlayOpen() || reduce()) return;
+      if (Math.abs(dy) < 40) return;
+      const dir = dy > 0 ? 1 : -1;
+      if (active === wins.length - 1 && dir === 1) return;
+      if (active + dir >= 0 && active + dir < wins.length) step(dir);
+    };
+    let scrollTimer = 0;
+    const onScroll = () => {
+      if (!document.body.classList.contains('frx-home')) return cleanup();
+      if (Date.now() - locked < 820) return;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => { active = nearest(); }, 120);
+    };
+    addEventListener('wheel', onWheel, { passive: false, capture: true });
+    addEventListener('touchstart', onTouchStart, { passive: true });
+    addEventListener('touchmove', onTouchMove, { passive: false });
+    addEventListener('touchend', onTouchEnd, { passive: true });
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', syncHeaderH, { passive: true });
+
+    $('#heroToConnect', app).onclick = () => goTo(1);
+    $('#sectionsPeek', app).onclick = () => goTo(2);
     $('#copyIp', app).onclick = () => {
       (navigator.clipboard ? navigator.clipboard.writeText(CONFIG.ip) : Promise.reject())
         .then(() => UI.toast('IP скопирован: ' + CONFIG.ip)).catch(() => UI.toast('IP: ' + CONFIG.ip));
+    };
+
+    /* Основной фон: плотная светящаяся полоса песчинок с рассыпанием от курсора (PS5) */
+    const canvas = $('#heroParticles', app);
+    const ctx = canvas.getContext('2d');
+    const makeSprites = (list, core) => list.map(color => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 24;
+      // спрайт нарисован в координатах 64×64 и уменьшен под реальный размер частиц
+      const g = c.getContext('2d');
+      g.scale(24 / 64, 24 / 64);
+      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, core || color);
+      gr.addColorStop(.18, color);
+      gr.addColorStop(.34, color);
+      gr.addColorStop(.44, color + '55');
+      gr.addColorStop(.7, color + '00');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 64, 64);
+      return c;
+    });
+    // Две палитры: светлое золото для тёмной темы и насыщенный янтарь для светлой
+    const darkColors = ['#ffe37a', '#ffd046', '#ffc02b', '#fff0a3', '#f5b423'];
+    const lightColors = ['#d99a00', '#c98500', '#b87400', '#e0a400', '#a86a00'];
+    const darkSprites = makeSprites(darkColors, 'rgba(255,255,255,1)');
+    const lightSprites = makeSprites(lightColors);
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+    let w = 0, h = 0, dpr = 1;
+    // Линия полосы: плавная волна, идущая наискосок через весь фон
+    const bandY = (nx, sec) => h * (0.68 - nx * 0.32 + 0.05 * Math.sin(nx * Math.PI * 2.2 + sec * 0.3));
+    const grains = Array.from({ length: Math.min(900, Math.max(260, Math.round(innerWidth * .65))) }, () => ({
+      bx: rand(-0.04, 1.04),
+      off: gauss() * (Math.random() < .82 ? 0.085 : 0.22),        // плотное ядро и мягкие края полосы
+      x: 0, y: 0, vx: 0, vy: 0, hot: 0,
+      r: Math.random() < .03 ? rand(1.8, 2.8) : rand(0.3, 1.1),
+      phase: rand(0, Math.PI * 2),
+      speed: rand(.25, .7),
+      amp: rand(2, 7),
+      alpha: rand(.55, 1),
+      sprite: Math.floor(Math.random() * 5)
+    }));
+
+    const place = () => {
+      dpr = 1;
+      w = heroWin.clientWidth;
+      h = heroWin.clientHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const p of grains) {
+        p.x = p.bx * w;
+        p.y = bandY(p.bx, 0) + p.off * h;
+        p.vx = p.vy = p.hot = 0;
+      }
+    };
+    place();
+
+    const draw = t => {
+      const sec = t / 1000;
+      ctx.clearRect(0, 0, w, h);
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const colors = dark ? darkColors : lightColors;
+      const sprites = dark ? darkSprites : lightSprites;
+      for (let i = 0; i < grains.length; i++) {
+        const p = grains[i];
+        // Только собственное плавное движение: мышь не учитывается
+        p.x = p.bx * w + Math.cos(sec * p.speed + p.phase) * p.amp;
+        p.y = bandY(p.bx, sec) + p.off * h + Math.sin(sec * p.speed * .8 + p.phase) * p.amp;
+        const twinkle = .65 + .35 * Math.sin(sec * (1 + p.speed * 2) + p.phase);
+        ctx.globalAlpha = Math.min(1, p.alpha * twinkle * (1 + p.hot * .4) * (dark ? 1 : 1.25));
+        // Пылинки — простые квадратики (очень дёшево), крупные искры — из заготовок
+        if (p.r < 1.5) {
+          const size = 1 + p.r + (dark ? 0 : .4);
+          ctx.fillStyle = colors[p.sprite];
+          ctx.fillRect(p.x - size / 2, p.y - size / 2, size, size);
+        } else {
+          const size = p.r * (4.6 + p.hot * 1.5);
+          ctx.drawImage(sprites[p.sprite], p.x - size / 2, p.y - size / 2, size, size);
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+    // 30 кадров в секунду хватает для плавной волны и вдвое снижает нагрузку
+    let raf = 0, last = 0, now = 0;
+    const loop = t => {
+      raf = requestAnimationFrame(loop);
+      if (t - last < 30) return;
+      last = now = t;
+      draw(t);
+    };
+    const start = () => {
+      cancelAnimationFrame(raf);
+      if (reduce()) draw(0); else raf = requestAnimationFrame(loop);
+    };
+    start();
+    // Не анимируем, пока главный блок не виден на экране
+    const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(entries => {
+      if (entries[entries.length - 1].isIntersecting) start(); else cancelAnimationFrame(raf);
+    }) : null;
+    if (io) io.observe(canvas);
+
+    const redraw = () => { place(); draw(now); };
+    // При смене темы перерисовываем в нужном цвете
+    const themeWatch = new MutationObserver(() => draw(now));
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
+      syncHeaderH();
+      place();
+      draw(now);
+    }) : null;
+    if (ro) { ro.observe(heroWin); ro.observe($('#header')); }
+    else addEventListener('resize', redraw);
+
+    Pages._homeCleanup = () => {
+      themeWatch.disconnect();
+      cancelAnimationFrame(raf);
+      if (io) io.disconnect();
+      cancelAnimationFrame(tweenRaf);
+      clearTimeout(scrollTimer);
+      removeEventListener('wheel', onWheel, true);
+      removeEventListener('touchstart', onTouchStart);
+      removeEventListener('touchmove', onTouchMove);
+      removeEventListener('touchend', onTouchEnd);
+      removeEventListener('scroll', onScroll);
+      removeEventListener('resize', syncHeaderH);
+      document.documentElement.style.removeProperty('--frx-header-h');
+      if (ro) ro.disconnect(); else removeEventListener('resize', redraw);
     };
   },
 
@@ -184,7 +451,7 @@ const Pages = {
               <canvas class="skin skin-3d" id="tSkin" aria-label="3D скин Minecraft" hidden></canvas>
               <img class="skin skin-fallback" id="tSkinFallback" src="assets/steve-skin.png" alt="Скин Minecraft" loading="lazy" hidden>
             </div>
-            <span class="skin-spark skin-spark-right">❄</span>
+            <span class="skin-spark skin-spark-right">✦</span>
           </div>
           <p class="skin-caption" id="tSkinCaption">Загружаю 3D-скин…</p>
         </div>

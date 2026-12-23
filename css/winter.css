@@ -11,7 +11,7 @@ body {
     radial-gradient(720px 440px at -8% 30%, rgba(225, 242, 253, .95), transparent 64%),
     radial-gradient(700px 360px at 50% 108%, rgba(188, 220, 241, .48), transparent 72%),
     linear-gradient(180deg, #f8fcff 0%, #f3f9fd 46%, #edf6fc 100%);
-  background-attachment: fixed;
+  background-attachment: scroll;
 }
 
 /* Иней и снежная пыль прямо на фоне страницы */
@@ -42,8 +42,6 @@ main { z-index: 1; }
 .header.scrolled { border-bottom-color: rgba(115, 177, 215, .62); }
 .nav a:hover, .nav a.active { background: rgba(223, 242, 253, .72); }
 .nav a::after { background: linear-gradient(90deg, #f5b301, #79bde8); }
-.logo-mark::after { content: "❄"; animation: winterLogoTwinkle 2.8s ease-in-out infinite; }
-@keyframes winterLogoTwinkle { 0%,100% { opacity: .22; transform: rotate(-12deg) scale(.9); } 50% { opacity: .5; transform: rotate(12deg) scale(1.15); } }
 
 .panel, .stat, .link-card, .social, .step {
   border-color: var(--winter-line);
@@ -56,16 +54,6 @@ main { z-index: 1; }
   box-shadow: 0 8px 18px -10px rgba(89, 156, 199, .75), 0 5px 14px -10px var(--gold-deep);
 }
 .hero { position: relative; }
-.hero::after {
-  content: "❄";
-  position: absolute;
-  right: 3%;
-  top: 5px;
-  color: rgba(117, 177, 214, .26);
-  font-size: 20px;
-  letter-spacing: 0;
-  pointer-events: none;
-}
 .hero-title {
   background-image: linear-gradient(120deg, #b94b0b 0%, #e8750d 34%, #f28a16 62%, #ffb347 100%);
   -webkit-background-clip: text;
@@ -84,15 +72,6 @@ main { z-index: 1; }
     radial-gradient(230px 150px at 50% 62%, rgba(185, 222, 245, .58), transparent 75%),
     linear-gradient(180deg, #e6f5ff 0%, #f8fcff 64%, #fff 100%);
   border-color: rgba(132, 190, 225, .7);
-}
-.preview::after {
-  content: "❄";
-  position: absolute;
-  right: 16px;
-  top: 54px;
-  color: rgba(109, 175, 215, .22);
-  font-size: 22px;
-  pointer-events: none;
 }
 .skin-pedestal {
   position: relative;

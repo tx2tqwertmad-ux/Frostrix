@@ -230,7 +230,7 @@
 .board-note { margin: 14px 3px 0; }
 
 /* --- тёмные темы --- */
-[data-theme="dark"], [data-theme="dark-garland"] {
+[data-theme="dark"] {
   .crown-tag, .reward-ico { color: #ffd76a; background: #3a3118; }
   .rr2 .medal { background: linear-gradient(145deg, #5c6773, #39434f); color: #dbe4ee; }
   .rr3 .medal { background: linear-gradient(145deg, #8a5b32, #5c3c1f); color: #ffd9ae; }

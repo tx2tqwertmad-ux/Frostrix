@@ -1,10 +1,8 @@
 /* Интерфейсные штуки: тосты, модалки, снег, счётчики, анимации */
 const UI = {
   THEMES: [
-    { id: 'light',         name: 'Светлая',          desc: 'Классический стиль сайта', icon: 'sun' },
-    { id: 'light-garland', name: 'Светлая + гирлянда', desc: 'Как сейчас, с праздничной гирляндой', icon: 'sun-garland' },
-    { id: 'dark',          name: 'Тёмная',           desc: 'Спокойная тёмная тема', icon: 'moon' },
-    { id: 'dark-garland',  name: 'Тёмная + гирлянда',  desc: 'Тёмная тема с гирляндой', icon: 'moon-garland' }
+    { id: 'light', name: 'Светлая', desc: 'Классический стиль сайта', icon: 'sun' },
+    { id: 'dark',  name: 'Тёмная',  desc: 'Спокойная тёмная тема',    icon: 'moon' }
   ],
   _skinviewPromise: null,
   _snowSprites: null,
@@ -49,6 +47,8 @@ const UI = {
   },
 
   setTheme(id, opts = {}) {
+    if (id === 'light-garland') id = 'light';
+    else if (id === 'dark-garland') id = 'dark';
     const valid = this.THEMES.some(t => t.id === id) ? id : 'light';
     document.documentElement.setAttribute('data-theme', valid);
     if (opts.persist !== false) Store.set('theme', valid);
@@ -69,20 +69,18 @@ const UI = {
     if (!btn) return;
     const id = document.documentElement.getAttribute('data-theme') || 'light';
     const dark = id.indexOf('dark') === 0;
-    const garland = id.indexOf('garland') !== -1;
     const icon = btn.querySelector('.theme-toggle-icon');
-    if (icon) icon.innerHTML = this.themeIconSvg(dark, garland);
+    if (icon) icon.innerHTML = this.themeIconSvg(dark);
     btn.setAttribute('aria-label', 'Сменить тему (сейчас: ' + (this.THEMES.find(t => t.id === id)?.name || id) + ')');
     btn.title = 'Тема: ' + (this.THEMES.find(t => t.id === id)?.name || id);
   },
 
-  themeIconSvg(dark, garland) {
+  themeIconSvg(dark) {
     // Simple inline SVG icon that reflects current mode
     const sunMoon = dark
       ? '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 1 0 9.8 9.8Z" fill="currentColor"/>'
       : '<circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="2.2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.8"/><line x1="4.2" y1="4.2" x2="6.2" y2="6.2"/><line x1="17.8" y1="17.8" x2="19.8" y2="19.8"/><line x1="2.2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.8" y2="12"/><line x1="4.2" y1="19.8" x2="6.2" y2="17.8"/><line x1="17.8" y1="6.2" x2="19.8" y2="4.2"/></g>';
-    const garlandDot = garland ? '<circle cx="18.5" cy="18.5" r="2.5" fill="#f5b301"/><circle cx="18.5" cy="18.5" r="4.2" fill="none" stroke="#f5b301" stroke-width="1" opacity=".7"/>' : '';
-    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' + sunMoon + garlandDot + '</svg>';
+    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' + sunMoon + '</svg>';
   },
 
   toggleThemeMenu() {
@@ -114,14 +112,11 @@ const UI = {
     const current = document.documentElement.getAttribute('data-theme') || 'light';
     list.innerHTML = this.THEMES.map(t => {
       const active = t.id === current;
-      const dark = t.id.indexOf('dark') === 0;
-      const garland = t.id.indexOf('garland') !== -1;
       return `
         <button class="theme-option ${active ? 'active' : ''}" data-theme-id="${t.id}" role="option" aria-selected="${active ? 'true' : 'false'}">
           <span class="theme-option-preview ${t.id}">
             <span class="tp-top"></span>
             <span class="tp-body"><span class="tp-line"></span><span class="tp-line short"></span></span>
-            ${garland ? '<span class="tp-garland"><i></i><i></i><i></i><i></i><i></i></span>' : ''}
           </span>
           <span class="theme-option-meta">
             <span class="theme-option-name">${t.name}</span>
@@ -325,7 +320,7 @@ const UI = {
       </div>
       <div class="theme-prompt-body">
         <div class="theme-prompt-title">Хотите настроить тему сайта?</div>
-        <div class="theme-prompt-text">Доступны 4 варианта: светлая, тёмная и версии с праздничной гирляндой.</div>
+        <div class="theme-prompt-text">Доступны 2 варианта: светлая и тёмная тема.</div>
       </div>
       <div class="theme-prompt-actions">
         <button class="btn btn-primary btn-sm" id="themePromptChoose">Выбрать тему</button>
@@ -365,7 +360,7 @@ const UI = {
   snow() {
     const c = document.getElementById('snow'), ctx = c.getContext('2d');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { c.style.display = 'none'; return; }
-    let w, h, dpr = Math.min(window.devicePixelRatio || 1, 1.7);
+    let w, h, dpr = 1;
     const flakes = [];
     const resize = () => {
       w = innerWidth; h = innerHeight;
