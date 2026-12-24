@@ -191,8 +191,8 @@ code, kbd { background: var(--bg2); border: 1px solid var(--line); border-radius
 .car-timer { height: 3px; background: var(--bg2); border-radius: 3px; margin: 16px 0 18px; overflow: hidden; }
 .car-timer i { display: block; height: 100%; width: 100%; background: var(--gold); transform-origin: left; animation: timer 15s linear; }
 @keyframes timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.board.in-next { animation: slideNext .5s cubic-bezier(.2,.8,.2,1); }
-.board.in-prev { animation: slidePrev .5s cubic-bezier(.2,.8,.2,1); }
+.board.in-next .table-wrap { animation: slideNext .45s cubic-bezier(.2,.8,.2,1); }
+.board.in-prev .table-wrap { animation: slidePrev .45s cubic-bezier(.2,.8,.2,1); }
 @keyframes slideNext { from { opacity: 0; transform: translateX(46px); } }
 @keyframes slidePrev { from { opacity: 0; transform: translateX(-46px); } }
 .board-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }

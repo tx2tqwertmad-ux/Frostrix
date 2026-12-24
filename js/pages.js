@@ -62,7 +62,7 @@ const Pages = {
           <canvas class="hero-particles" id="heroParticles" aria-hidden="true"></canvas>
           <div class="hero-text">
             <h1 class="hero-title">Добро пожаловать на Frostrix</h1>
-            <p class="hero-sub">Свобода без привилегий и готовых сценариев: строй, сражайся, торгуй и решай сам, каким будет твой путь. Здесь всё решается игроками — заходи и напиши свою историю с первого блока.</p>
+            <p class="hero-sub">Frostrix — уютный уголок для тех, кто любит настоящие приключения и общение</p>
             <div class="hero-cta">
               <button class="btn btn-primary btn-lg" id="heroToConnect" type="button">Подключиться <span class="btn-arrow" aria-hidden="true">↓</span></button>
               <a class="btn btn-ghost btn-lg" href="#/rules">Правила сервера</a>
@@ -238,16 +238,16 @@ const Pages = {
     const ctx = canvas.getContext('2d');
     const makeSprites = (list, core) => list.map(color => {
       const c = document.createElement('canvas');
-      c.width = c.height = 24;
-      // спрайт нарисован в координатах 64×64 и уменьшен под реальный размер частиц
+      c.width = c.height = 32;
+      // чёткое ядро с коротким мягким ореолом вместо размытого пятна
       const g = c.getContext('2d');
-      g.scale(24 / 64, 24 / 64);
+      g.scale(32 / 64, 32 / 64);
       const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gr.addColorStop(0, core || color);
-      gr.addColorStop(.18, color);
-      gr.addColorStop(.34, color);
-      gr.addColorStop(.44, color + '55');
-      gr.addColorStop(.7, color + '00');
+      gr.addColorStop(0, core || '#fff4cf');
+      gr.addColorStop(.20, color);
+      gr.addColorStop(.30, color);
+      gr.addColorStop(.46, color + '44');
+      gr.addColorStop(.72, color + '00');
       g.fillStyle = gr;
       g.fillRect(0, 0, 64, 64);
       return c;
@@ -260,8 +260,9 @@ const Pages = {
     const rand = (a, b) => a + Math.random() * (b - a);
     const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
     let w = 0, h = 0, dpr = 1;
+    let px = -9999, py = -9999, pointer = false;
     // Линия полосы: плавная волна, идущая наискосок через весь фон
-    const bandY = (nx, sec) => h * (0.68 - nx * 0.32 + 0.05 * Math.sin(nx * Math.PI * 2.2 + sec * 0.3));
+    const bandY = (nx, sec) => h * (0.86 - nx * 0.34 + 0.05 * Math.sin(nx * Math.PI * 2.2 + sec * 0.3));
     const grains = Array.from({ length: Math.min(900, Math.max(260, Math.round(innerWidth * .65))) }, () => ({
       bx: rand(-0.04, 1.04),
       off: gauss() * (Math.random() < .82 ? 0.085 : 0.22),        // плотное ядро и мягкие края полосы
@@ -275,7 +276,7 @@ const Pages = {
     }));
 
     const place = () => {
-      dpr = 1;
+      dpr = Math.min(devicePixelRatio || 1, 2);
       w = heroWin.clientWidth;
       h = heroWin.clientHeight;
       canvas.width = Math.round(w * dpr);
@@ -289,36 +290,66 @@ const Pages = {
     };
     place();
 
+    const onMove = e => {
+      const r = heroWin.getBoundingClientRect();
+      px = e.clientX - r.left;
+      py = e.clientY - r.top;
+      pointer = px >= 0 && py >= 0 && px <= w && py <= h;
+    };
+    const onLeave = () => { pointer = false; px = py = -9999; };
+    heroWin.addEventListener('pointermove', onMove, { passive: true });
+    heroWin.addEventListener('pointerleave', onLeave, { passive: true });
+
     const draw = t => {
       const sec = t / 1000;
+      const R = Math.min(95, Math.max(58, w * 0.08));
       ctx.clearRect(0, 0, w, h);
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
       const colors = dark ? darkColors : lightColors;
       const sprites = dark ? darkSprites : lightSprites;
       for (let i = 0; i < grains.length; i++) {
         const p = grains[i];
-        // Только собственное плавное движение: мышь не учитывается
-        p.x = p.bx * w + Math.cos(sec * p.speed + p.phase) * p.amp;
-        p.y = bandY(p.bx, sec) + p.off * h + Math.sin(sec * p.speed * .8 + p.phase) * p.amp;
+        const tx = p.bx * w + Math.cos(sec * p.speed + p.phase) * p.amp;
+        const ty = bandY(p.bx, sec) + p.off * h + Math.sin(sec * p.speed * .8 + p.phase) * p.amp;
+        // Очень мягкая реакция на курсор: сдвиг рядом и быстрый возврат
+        if (pointer && !reduce()) {
+          const dx = p.x - px, dy = p.y - py;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < R * R) {
+            const d = Math.sqrt(d2) || 1;
+            const force = Math.pow(1 - d / R, 1.5) * 1.05;
+            const ang = Math.atan2(dy, dx) + (Math.random() - .5) * .3;
+            p.vx += Math.cos(ang) * force;
+            p.vy += Math.sin(ang) * force;
+            p.hot = 1;
+          }
+        }
+        p.vx = (p.vx + (tx - p.x) * .032) * .80;
+        p.vy = (p.vy + (ty - p.y) * .032) * .80;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.hot *= .90;
         const twinkle = .65 + .35 * Math.sin(sec * (1 + p.speed * 2) + p.phase);
-        ctx.globalAlpha = Math.min(1, p.alpha * twinkle * (1 + p.hot * .4) * (dark ? 1 : 1.25));
-        // Пылинки — простые квадратики (очень дёшево), крупные искры — из заготовок
+        ctx.globalAlpha = Math.min(1, p.alpha * twinkle * (1 + p.hot * .25) * (dark ? 1 : 1.25));
+        // Чёткие мелкие пылинки и крупные искры с плотным ядром
         if (p.r < 1.5) {
-          const size = 1 + p.r + (dark ? 0 : .4);
+          const size = 1.2 + p.r + (dark ? 0 : .3);
           ctx.fillStyle = colors[p.sprite];
           ctx.fillRect(p.x - size / 2, p.y - size / 2, size, size);
         } else {
-          const size = p.r * (4.6 + p.hot * 1.5);
+          const size = p.r * (4.2 + p.hot * .5);
           ctx.drawImage(sprites[p.sprite], p.x - size / 2, p.y - size / 2, size, size);
+          // маленькая светлая точка в центре искры для детализации
+          ctx.fillStyle = dark ? 'rgba(255,252,235,.9)' : 'rgba(255,245,210,.85)';
+          ctx.fillRect(p.x - .6, p.y - .6, 1.2, 1.2);
         }
       }
       ctx.globalAlpha = 1;
     };
-    // 30 кадров в секунду хватает для плавной волны и вдвое снижает нагрузку
     let raf = 0, last = 0, now = 0;
     const loop = t => {
       raf = requestAnimationFrame(loop);
-      if (t - last < 30) return;
+      if (t - last < 22) return;
       last = now = t;
       draw(t);
     };
@@ -360,6 +391,8 @@ const Pages = {
       removeEventListener('resize', syncHeaderH);
       document.documentElement.style.removeProperty('--frx-header-h');
       if (ro) ro.disconnect(); else removeEventListener('resize', redraw);
+      heroWin.removeEventListener('pointermove', onMove);
+      heroWin.removeEventListener('pointerleave', onLeave);
     };
   },
 
@@ -893,8 +926,10 @@ const Pages = {
         <div class="car-stage" id="stage"></div>
       </div>`);
 
+    // Меч встроен data-URI: при переключении слайдов не бывает подмены и повторной загрузки
+    const swordSrc = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAABKklEQVR42u3ZOQvCQBAFYEtLD+xFi2AlARsjiIgWsVBs7AQr2xR29vndq6AZnuJo1Fy7vIFHYIuQj8mwOWo1FotVqTLGVDarwcx8CoEEloiKz/HL9BstiXXA8ApLogObEnawyl2LjpHE6g4SaCNQQ20Xa4mGwvMQSGBOWwDOF6JwHbcD7ZwEEpghar/bSxCF62lQBBL45l3sWxRCfM+TbCZTybeoTIC4T2GcATrfQW12NGyRqMxvUSeBzndQ6yY+aSAKLz5vFIEEpgRiikQRSOCfD895owgk8CnDbs8kOYx8CUK0bcKKGSTQRiCiTsu5RLtgXMfkjSXQeeDzJ4nwfgzGgUT7L5AmGpxAAn8APs7L76giQ6DzwE69bZLc5qMJRwIJLB3IYrEKrQuqTBKScGoERAAAAABJRU5ErkJggg==';
     const icons = {
-      kills: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-4M3 21l2.5-2.5M7 17l-3-3M7 17l10-10M17 7l3-3M17 7l2 2M20 4h-3m3 0v3"/><path d="M20 20l-4-4M21 21l-2.5-2.5M17 17l3-3M17 17 7 7M7 7 4 4M7 7 5 5M4 4v3m0-3h3"/></svg>`,
+      kills: `<img class="board-icon-img board-icon-sword" src="${swordSrc}" alt="Меч" width="56" height="56">`,
       online: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7v5.3l3.6 2.1"/><path d="M19.6 4.4l.6-1.7.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6z" fill="currentColor" stroke="none"/></svg>`,
       frostix: `<img class="board-icon-img" src="assets/frostix-coin-small.png" alt="Фростикс" width="56" height="56">`
     };
@@ -907,10 +942,14 @@ const Pages = {
     const crown = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.7 4.2L12 4l4.3 7.2L21 7l-2 12H5L3 7z"/></svg>`;
     const gift = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9C8 9 6 8 6 6s3-2 4 0c.6 1.2 2 3 2 3zm0 0c4 0 6-1 6-3s-3-2-4 0c-.6 1.2-2 3-2 3z"/></svg>`;
 
+    // Заранее декодируем оба значка, чтобы при переключении не было мелькания
+    const swordPre = new Image(); swordPre.src = swordSrc;
+    const coinPre = new Image(); coinPre.src = 'assets/frostix-coin-small.png';
+
     const stage = $('#stage', app), bar = $('#timerBar', app), carousel = $('#topCarousel', app);
     let liveTops = TOPS.map(t => ({ ...t, live: false })); // пока грузим API — показываем демо
 
-    const board = () => {
+    const board = (animate = true) => {
       if (idx >= liveTops.length) idx = 0;
       const b = liveTops[idx], a = accents[b.id] || accents.frostix;
       carousel.style.setProperty('--accent', a[0]);
@@ -921,7 +960,7 @@ const Pages = {
       const valCell = r => `<div class="val-main"><em>${Util.num(r[1])}</em><span>${b.unit}</span></div><div class="val-bar"><i style="width:${Math.max(6, Math.round(r[1] / max * 100))}%"></i></div>`;
       const rewardCell = r => `<div class="reward-in"><span class="reward-ico">${gift}</span><span class="txt">${Util.esc(r[2])}</span></div>`;
 
-      stage.innerHTML = `<div class="board ${dir > 0 ? 'in-next' : 'in-prev'}">
+      stage.innerHTML = `<div class="board ${animate ? (dir > 0 ? 'in-next' : 'in-prev') : ''}">
         <div class="board-hero">
           <span class="board-badge"><span class="board-icon">${icons[b.id] || ''}</span></span>
           <div class="board-titles">
@@ -971,7 +1010,7 @@ const Pages = {
       const activeId = liveTops[idx]?.id;
       liveTops = tops;
       idx = Math.max(0, tops.findIndex(t => t.id === activeId));
-      board();
+      board(false); // обновляем данные без повторной анимации и без перезапуска таймера
     });
   },
 

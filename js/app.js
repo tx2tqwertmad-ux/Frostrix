@@ -55,7 +55,7 @@ const App = {
       $('#hReg').onclick = () => Auth.openModal('register');
     } else {
       box.innerHTML = `
-        ${Auth.can('moder') ? '<a class="btn btn-ghost btn-sm" href="#/admin">Панель</a>' : ''}
+        ${Auth.can('moder') ? '<a class="btn btn-blue btn-sm" href="#/admin">Панель</a>' : ''}
         <a class="user-chip" href="#/profile">${Head.img(me.nick, 30)}<span>${Util.esc(me.nick)}</span></a>`;
     }
   },

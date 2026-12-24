@@ -157,6 +157,30 @@ h2 { font-size: 24px; }
   color: var(--ink);
   box-shadow: none;
 }
+/* Кнопка «Панель»: в тёмной теме синяя, в светлой — как обычная призрачная */
+#headerUser .btn.btn-blue {
+  background: var(--frx-ghost-bg);
+  border: 1px solid var(--frx-ghost-border);
+  color: var(--ink);
+  box-shadow: none;
+}
+#headerUser .btn.btn-blue:hover {
+  background: var(--frx-ghost-bg-hover);
+  border-color: var(--frx-btn-border);
+  color: var(--ink);
+  box-shadow: none;
+}
+[data-theme="dark"] #headerUser .btn.btn-blue {
+  background: linear-gradient(180deg, #3b96dc 0%, #2677bd 100%);
+  border-color: #1f639f;
+  color: #f4faff;
+  box-shadow: 0 6px 18px -8px rgba(59, 150, 220, .65);
+}
+[data-theme="dark"] #headerUser .btn.btn-blue:hover {
+  background: linear-gradient(180deg, #48a3e8 0%, #2c83ca 100%);
+  border-color: #2a78b8;
+  box-shadow: 0 8px 22px -8px rgba(72, 163, 232, .75);
+}
 [data-theme="dark"] .theme-toggle:hover { box-shadow: none; }
 
 /* ---------- Главная: три окна, первое — афиша в закруглённой рамке ---------- */
@@ -419,3 +443,67 @@ html[data-theme="dark"] .btn-primary { background: linear-gradient(180deg, #e38a
 html[data-theme="dark"] .btn-primary:hover { background: linear-gradient(180deg, #ea9530, #d67612); }
 html .btn-ghost, html .btn-ghost:hover { box-shadow: none; }
 html .chip-btn.active { box-shadow: none; }
+
+/* ---------- Главная рамка на весь первый экран ---------- */
+body.frx-home main { max-width: none; padding: 0 24px 76px; }
+body.frx-home .connect-window,
+body.frx-home .sections-window { width: 100%; max-width: 1264px; margin-left: auto; margin-right: auto; }
+body.frx-home .hero-window {
+  min-height: calc(100vh - var(--frx-header-h) - 32px);
+  min-height: calc(100svh - var(--frx-header-h) - 32px);
+  margin-top: 16px;
+  /* содержимое держится по центру даже на широком экране */
+  padding-left: max(40px, calc((100% - 1180px) / 2));
+  padding-right: max(40px, calc((100% - 1180px) / 2));
+  align-content: center;
+  border: 2px solid #f2b565;
+}
+html[data-theme="dark"] body.frx-home .hero-window { border-color: #8f5b2b; }
+@media (max-width: 900px) {
+  body.frx-home main { padding-left: 12px; padding-right: 12px; }
+  body.frx-home .hero-window { padding: 28px 20px; }
+}
+
+/* ---------- Светлая тема: фон афиши теплее и темнее ---------- */
+html:not([data-theme="dark"]) body.frx-home .hero-window {
+  background:
+    radial-gradient(700px 440px at 10% 12%, rgba(120, 178, 214, .40), transparent 66%),
+    radial-gradient(700px 460px at 78% 40%, rgba(255, 190, 100, .42), transparent 68%),
+    linear-gradient(135deg, #e9dfd0 0%, #f1d9b8 55%, #e8c49c 100%);
+  border-color: #d98f3d;
+}
+
+/* ---------- Контрастный текст в обеих темах ---------- */
+html body.frx-home .hero-window .hero-sub { color: #35261a; font-size: clamp(17px, 1.6vw, 21px); font-weight: 600; }
+html[data-theme="dark"] body.frx-home .hero-window .hero-sub { color: #f4f1ec; }
+
+/* Заголовок как раньше, на светлой теме чуть насыщеннее */
+html:not([data-theme="dark"]) body.frx-home .hero-window .hero-title {
+  background-image: linear-gradient(110deg, #9c3c05 0%, #cc5c06 25%, #e8750d 40%, #f7a634 50%, #e8750d 60%, #cc5c06 75%, #9c3c05 100%);
+}
+/* Пока текст собирается из кубиков, сам он скрыт */
+
+/* ---------- Мягкое появление главной при открытии и перезагрузке ---------- */
+html.intro body .hero-window .hero-title,
+html.intro body .hero-window .hero-sub,
+html.intro body .hero-window .hero-cta { opacity: 0; translate: 0 18px; }
+html.intro.intro-go body .hero-window .hero-title,
+html.intro.intro-go body .hero-window .hero-sub,
+html.intro.intro-go body .hero-window .hero-cta {
+  opacity: 1; translate: 0 0;
+  transition: opacity .8s ease, translate .8s cubic-bezier(.2, .7, .2, 1);
+}
+html.intro.intro-go body .hero-window .hero-sub { transition-delay: .18s; }
+html.intro.intro-go body .hero-window .hero-cta { transition-delay: .36s; }
+
+/* ---------- Приветствие тушканчика ---------- */
+.hero-window .brand-emblem img { grid-area: 1 / 1; transform-origin: 50% 98%; }
+.hero-window .brand-emblem img { transition: none; will-change: transform, opacity; }
+.hero-window .brand-emblem .wave-pose { opacity: .001; pointer-events: none; }
+.hero-window .brand-emblem.waving img { opacity: 0; }
+.hero-window .brand-emblem.waving .wave-pose { opacity: 1; animation: frxHello 2.2s ease-in-out; }
+@keyframes frxHello {
+  0%, 100% { transform: none; }
+  15%, 45%, 75% { transform: rotate(-3deg); }
+  30%, 60% { transform: rotate(2deg); }
+}
