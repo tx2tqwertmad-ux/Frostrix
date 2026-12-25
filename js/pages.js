@@ -128,6 +128,9 @@ const Pages = {
     const sectionsWin = $('#sectionsWindow', app);
     const wins = [heroWin, connectWin, sectionsWin];
     const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // На телефонах и планшетах не перехватываем прокрутку — листаем свободно пальцем
+    const manualScroll = () => matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)').matches;
+    const cleanup = () => { if (Pages._homeCleanup) Pages._homeCleanup(); };
     const overlayOpen = () => !!document.querySelector('.overlay');
     const syncHeaderH = () => {
       const h = Math.round($('#header').getBoundingClientRect().height);
@@ -156,6 +159,8 @@ const Pages = {
     const animateTo = (target, instant) => {
       cancelAnimationFrame(tweenRaf);
       if (instant || reduce()) { window.scrollTo(0, target); return; }
+      // На мобильных кнопки перехода тоже пользуются нативной плавной прокруткой
+      if (manualScroll()) { window.scrollTo({ top: target, behavior: 'smooth' }); return; }
       const start = scrollY;
       const delta = target - start;
       const t0 = performance.now();
@@ -179,7 +184,7 @@ const Pages = {
     let wheelAcc = 0;
     const onWheel = e => {
       if (!document.body.classList.contains('frx-home')) return cleanup();
-      if (overlayOpen() || reduce()) return;
+      if (overlayOpen() || reduce() || manualScroll()) return;
       const now = Date.now();
       if (now - locked < 820) { wheelAcc = 0; e.preventDefault(); return; }
       // В последнем окне вниз — обычная прокрутка по карточкам разделов
@@ -194,11 +199,13 @@ const Pages = {
     };
     let touchY = null;
     const onTouchStart = e => {
+      touchY = null;
       if (!document.body.classList.contains('frx-home')) return cleanup();
+      if (overlayOpen() || reduce() || manualScroll()) return;
       touchY = e.touches[0]?.clientY ?? null;
     };
     const onTouchMove = e => {
-      if (touchY === null || !document.body.classList.contains('frx-home')) return;
+      if (touchY === null || !document.body.classList.contains('frx-home') || manualScroll()) return;
       const dy = touchY - (e.touches[0]?.clientY ?? touchY);
       if (active < wins.length - 1 || dy < 0) e.preventDefault();
     };
@@ -206,7 +213,7 @@ const Pages = {
       if (touchY === null) return;
       const dy = touchY - (e.changedTouches[0]?.clientY ?? touchY);
       touchY = null;
-      if (!document.body.classList.contains('frx-home') || overlayOpen() || reduce()) return;
+      if (!document.body.classList.contains('frx-home') || overlayOpen() || reduce() || manualScroll()) return;
       if (Math.abs(dy) < 40) return;
       const dir = dy > 0 ? 1 : -1;
       if (active === wins.length - 1 && dir === 1) return;
@@ -233,7 +240,7 @@ const Pages = {
         .then(() => UI.toast('IP скопирован: ' + CONFIG.ip)).catch(() => UI.toast('IP: ' + CONFIG.ip));
     };
 
-    /* Основной фон: плотная светящаяся полоса песчинок с рассыпанием от курсора (PS5) */
+    /* Основной фон: плотная светящаяся полоса песчинок (без реакции на курсор и палец) */
     const canvas = $('#heroParticles', app);
     const ctx = canvas.getContext('2d');
     const makeSprites = (list, core) => list.map(color => {
@@ -260,13 +267,12 @@ const Pages = {
     const rand = (a, b) => a + Math.random() * (b - a);
     const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
     let w = 0, h = 0, dpr = 1;
-    let px = -9999, py = -9999, pointer = false;
     // Линия полосы: плавная волна, идущая наискосок через весь фон
     const bandY = (nx, sec) => h * (0.86 - nx * 0.34 + 0.05 * Math.sin(nx * Math.PI * 2.2 + sec * 0.3));
     const grains = Array.from({ length: Math.min(900, Math.max(260, Math.round(innerWidth * .65))) }, () => ({
       bx: rand(-0.04, 1.04),
       off: gauss() * (Math.random() < .82 ? 0.085 : 0.22),        // плотное ядро и мягкие края полосы
-      x: 0, y: 0, vx: 0, vy: 0, hot: 0,
+      x: 0, y: 0, vx: 0, vy: 0,
       r: Math.random() < .03 ? rand(1.8, 2.8) : rand(0.3, 1.1),
       phase: rand(0, Math.PI * 2),
       speed: rand(.25, .7),
@@ -285,24 +291,13 @@ const Pages = {
       for (const p of grains) {
         p.x = p.bx * w;
         p.y = bandY(p.bx, 0) + p.off * h;
-        p.vx = p.vy = p.hot = 0;
+        p.vx = p.vy = 0;
       }
     };
     place();
 
-    const onMove = e => {
-      const r = heroWin.getBoundingClientRect();
-      px = e.clientX - r.left;
-      py = e.clientY - r.top;
-      pointer = px >= 0 && py >= 0 && px <= w && py <= h;
-    };
-    const onLeave = () => { pointer = false; px = py = -9999; };
-    heroWin.addEventListener('pointermove', onMove, { passive: true });
-    heroWin.addEventListener('pointerleave', onLeave, { passive: true });
-
     const draw = t => {
       const sec = t / 1000;
-      const R = Math.min(95, Math.max(58, w * 0.08));
       ctx.clearRect(0, 0, w, h);
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
       const colors = dark ? darkColors : lightColors;
@@ -311,33 +306,19 @@ const Pages = {
         const p = grains[i];
         const tx = p.bx * w + Math.cos(sec * p.speed + p.phase) * p.amp;
         const ty = bandY(p.bx, sec) + p.off * h + Math.sin(sec * p.speed * .8 + p.phase) * p.amp;
-        // Очень мягкая реакция на курсор: сдвиг рядом и быстрый возврат
-        if (pointer && !reduce()) {
-          const dx = p.x - px, dy = p.y - py;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < R * R) {
-            const d = Math.sqrt(d2) || 1;
-            const force = Math.pow(1 - d / R, 1.5) * 1.05;
-            const ang = Math.atan2(dy, dx) + (Math.random() - .5) * .3;
-            p.vx += Math.cos(ang) * force;
-            p.vy += Math.sin(ang) * force;
-            p.hot = 1;
-          }
-        }
         p.vx = (p.vx + (tx - p.x) * .032) * .80;
         p.vy = (p.vy + (ty - p.y) * .032) * .80;
         p.x += p.vx;
         p.y += p.vy;
-        p.hot *= .90;
         const twinkle = .65 + .35 * Math.sin(sec * (1 + p.speed * 2) + p.phase);
-        ctx.globalAlpha = Math.min(1, p.alpha * twinkle * (1 + p.hot * .25) * (dark ? 1 : 1.25));
+        ctx.globalAlpha = Math.min(1, p.alpha * twinkle * (dark ? 1 : 1.25));
         // Чёткие мелкие пылинки и крупные искры с плотным ядром
         if (p.r < 1.5) {
           const size = 1.2 + p.r + (dark ? 0 : .3);
           ctx.fillStyle = colors[p.sprite];
           ctx.fillRect(p.x - size / 2, p.y - size / 2, size, size);
         } else {
-          const size = p.r * (4.2 + p.hot * .5);
+          const size = p.r * 4.2;
           ctx.drawImage(sprites[p.sprite], p.x - size / 2, p.y - size / 2, size, size);
           // маленькая светлая точка в центре искры для детализации
           ctx.fillStyle = dark ? 'rgba(255,252,235,.9)' : 'rgba(255,245,210,.85)';
@@ -391,8 +372,6 @@ const Pages = {
       removeEventListener('resize', syncHeaderH);
       document.documentElement.style.removeProperty('--frx-header-h');
       if (ro) ro.disconnect(); else removeEventListener('resize', redraw);
-      heroWin.removeEventListener('pointermove', onMove);
-      heroWin.removeEventListener('pointerleave', onLeave);
     };
   },
 

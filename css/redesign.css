@@ -406,7 +406,7 @@ h2 { font-size: 24px; }
 @media (max-width: 560px) {
   :root { --frx-header-h: 73px; }
   main { padding-left: 14px; padding-right: 14px; padding-bottom: 48px; }
-  .hero-window { gap: 12px; padding: 24px 20px; margin: 10px 0 calc(var(--frx-header-h) + 14px); }
+  .hero-window { gap: 12px; padding: 24px 20px; margin: 10px 0 20px; }
   .hero-title { font-size: clamp(32px, 8.8vw, 42px); margin: 0 0 10px; }
   .hero-sub { font-size: 15.5px; line-height: 1.5; }
   .hero-cta { gap: 10px; margin-top: 14px; }
@@ -461,7 +461,7 @@ body.frx-home .hero-window {
 html[data-theme="dark"] body.frx-home .hero-window { border-color: #8f5b2b; }
 @media (max-width: 900px) {
   body.frx-home main { padding-left: 12px; padding-right: 12px; }
-  body.frx-home .hero-window { padding: 28px 20px; }
+  body.frx-home .hero-window { padding: 28px 20px; margin-bottom: 24px; }
 }
 
 /* ---------- Светлая тема: фон афиши теплее и темнее ---------- */
@@ -507,3 +507,6 @@ html.intro.intro-go body .hero-window .hero-cta { transition-delay: .36s; }
   15%, 45%, 75% { transform: rotate(-3deg); }
   30%, 60% { transform: rotate(2deg); }
 }
+
+/* 3D-тушканчик */
+.hero-window .brand-emblem .jerboa-canvas { display: block; width: 100%; aspect-ratio: 760 / 842; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
