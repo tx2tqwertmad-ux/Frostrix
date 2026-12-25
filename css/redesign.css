@@ -300,6 +300,22 @@ h2 { font-size: 24px; }
   box-shadow: none;
 }
 .social i { width: 46px; height: 46px; border-radius: 12px; font-size: 15px; }
+/* Мини-логотипы соцсетей вместо буквенных аббревиатур */
+.social i.social-logo {
+  padding: 0;
+  background: rgba(255, 255, 255, .78);
+  border: 1px solid rgba(0, 0, 0, .06);
+  color: inherit;
+  font-size: 0;
+}
+.social i.social-logo svg { width: 24px; height: 24px; display: block; }
+.social-vk svg { fill: #0077ff; }
+.social-tg svg { fill: #26a5e4; }
+.social-ds svg { fill: #5865f2; }
+html[data-theme="dark"] .social i.social-logo {
+  background: rgba(255, 255, 255, .1);
+  border-color: rgba(255, 255, 255, .12);
+}
 .social:hover { transform: none; border-color: var(--frx-orange); box-shadow: none; }
 .sections-peek {
   display: inline-flex;
@@ -418,6 +434,7 @@ h2 { font-size: 24px; }
   .connect-grid b { font-size: 19px; }
   .social-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
   .social { width: 100%; padding: 12px 18px 12px 12px; font-size: 16px; text-align: left; }
+  .social i.social-logo svg { width: 19px; height: 19px; }
   .grid-links { grid-template-columns: 1fr; gap: 12px; }
   .link-card { min-height: 100px; padding: 18px 20px; }
   .link-card b { font-size: 19px; }
