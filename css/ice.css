@@ -1,0 +1,61 @@
+/* ---------- Ледяные новогодние кнопки (подключается последним) ----------
+   :is(.btn, #_#_) поднимает приоритет выше старых правил с id, без !important.
+   Картинку льда можно заменить своей: assets/ice-texture.webp */
+html body :is(.btn, .theme-toggle, #_#_) {
+  --ice-tint: linear-gradient(180deg, rgba(150, 214, 255, .12), rgba(8, 52, 104, .34));
+  position: relative;
+  isolation: isolate;
+  overflow: visible;               /* снег свисает за рамку */
+  color: #fff;
+  background: var(--ice-tint), url("../assets/ice-texture.webp") var(--ice-x, 0px) var(--ice-y, 0px) / 420px 210px, #2b76b4;
+  background-origin: border-box;
+  border: 1px solid #a9dcfb;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    inset 0 0 9px rgba(214, 241, 255, .75),   /* иней по краям */
+    inset 0 -3px 5px rgba(6, 45, 92, .35),    /* толщина льдины */
+    0 5px 14px -6px rgba(18, 78, 138, .6);
+  text-shadow: 0 1px 2px rgba(3, 34, 74, .85), 0 0 8px rgba(3, 34, 74, .45);
+  transition: box-shadow .2s, filter .2s, transform .16s;
+}
+/* блик на гладкой поверхности */
+html body :is(.btn, .theme-toggle, #_#_)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 18%, rgba(255,255,255,.26) 26%, transparent 38%, transparent 62%, rgba(255,255,255,.14) 67%, transparent 74%);
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  transition: background-position .6s cubic-bezier(.2, .7, .2, 1);
+}
+html body :is(.btn, .theme-toggle, #_#_):hover {
+  filter: brightness(1.1) saturate(1.08);
+  box-shadow:
+    inset 0 1px 0 #fff, inset 0 0 12px rgba(224, 245, 255, .9), inset 0 -3px 5px rgba(6, 45, 92, .3),
+    0 8px 20px -6px rgba(38, 128, 204, .75), 0 0 18px -4px rgba(140, 210, 255, .8);
+  transform: translateY(-1px);
+}
+html body :is(.btn, .theme-toggle, #_#_):hover::after { background-position: 0 0; }
+html body :is(.btn, .theme-toggle, #_#_):active { transform: translateY(1px); filter: brightness(.96); }
+html body :is(.btn, .theme-toggle, #_#_):focus-visible { outline: 2px solid #3aa0e8; outline-offset: 3px; }
+html body :is(.btn:disabled, #_#_) { opacity: .55; transform: none; filter: saturate(.6); }
+
+/* вторые (спокойные) кнопки — матовый светлый лёд */
+html body :is(.btn-ghost, .theme-toggle, #_#_) {
+  --ice-tint: linear-gradient(180deg, rgba(246, 252, 255, .86), rgba(206, 234, 253, .7));
+  color: #0d3a63;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .9);
+  border-color: #8ccaf2;
+}
+html[data-theme="dark"] body :is(.btn-ghost, .theme-toggle, #_#_) {
+  --ice-tint: linear-gradient(180deg, rgba(20, 44, 72, .66), rgba(8, 24, 46, .76));
+  color: #eaf6ff;
+  text-shadow: 0 1px 2px rgba(0, 12, 30, .9);
+  border-color: #5d9ccc;
+}
+
+/* холст снега: живёт внутри кнопки и двигается вместе с ней */
+.btn > .snowcap, .theme-toggle > .snowcap { position: absolute; max-width: none; pointer-events: none; z-index: 2; }
