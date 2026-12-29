@@ -93,7 +93,6 @@ const App = {
       if (a && !a.closest('#authForm')) { e.preventDefault(); UI.legal(a.dataset.legal); }
     });
     App.refreshHeader();
-    UI.snow();
     UI.cookies();
     App.route();
 

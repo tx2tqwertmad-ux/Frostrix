@@ -5,7 +5,6 @@ const UI = {
     { id: 'dark',  name: 'Тёмная',  desc: 'Спокойная тёмная тема',    icon: 'moon' }
   ],
   _skinviewPromise: null,
-  _snowSprites: null,
   ensureSkinview() {
     if (window.skinview3d) return Promise.resolve(window.skinview3d);
     if (this._skinviewPromise) return this._skinviewPromise;
@@ -354,99 +353,9 @@ const UI = {
       };
       requestAnimationFrame(tick);
     });
-  },
-
-  /* Падающий снег — несколько глубин, мягкий ветер и редкие снежинки-кристаллики */
-  snow() {
-    const c = document.getElementById('snow'), ctx = c.getContext('2d');
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { c.style.display = 'none'; return; }
-    let w, h, dpr = 1;
-    const flakes = [];
-    const resize = () => {
-      w = innerWidth; h = innerHeight;
-      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-      c.style.width = w + 'px'; c.style.height = h + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize(); addEventListener('resize', resize, { passive: true });
-    const total = Math.min(60, Math.max(28, Math.floor(innerWidth / 20)));
-    for (let i = 0; i < total; i++) flakes.push(UI._flake(true));
-    let frame = 0, raf = 0, running = false;
-    const loop = () => {
-      if (!running) return;
-      ctx.clearRect(0, 0, w, h);
-      frame += 1;
-      const wind = Math.sin(frame / 210) * 0.42;
-      flakes.forEach(f => {
-        f.phase += f.sway;
-        f.x += f.dx + wind + Math.sin(f.phase) * f.sway;
-        f.y += f.v;
-        if (f.y > h + 18 || f.x < -24 || f.x > w + 24) Object.assign(f, UI._flake(false));
-        const sprite = UI._snowSprite(f.color, f.star, f.r);
-        ctx.globalAlpha = f.a;
-        if (f.star) {
-          ctx.save();
-          ctx.translate(f.x, f.y);
-          ctx.rotate(f.phase * 0.22);
-          ctx.drawImage(sprite.canvas, -sprite.half, -sprite.half);
-          ctx.restore();
-        } else {
-          ctx.drawImage(sprite.canvas, f.x - sprite.half, f.y - sprite.half);
-        }
-      });
-      ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(loop);
-    };
-    const start = () => { if (running) return; running = true; raf = requestAnimationFrame(loop); };
-    const stop = () => { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; };
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
-    if (!document.hidden) start();
-  },
-  _flake(anywhere) {
-    const kind = Math.random();
-    const large = kind < .10;
-    const star = kind > .90;
-    const blue = Math.random() < .25;
-    return {
-      x: Math.random() * innerWidth,
-      y: anywhere ? Math.random() * innerHeight : -14,
-      r: Math.round((large ? Math.random() * 2.2 + 2.3 : Math.random() * 1.3 + .7) * 2) / 2,
-      v: large ? Math.random() * .75 + .55 : Math.random() * .9 + .42,
-      dx: (Math.random() - .5) * .32,
-      sway: Math.random() * .012 + .004,
-      phase: Math.random() * Math.PI * 2,
-      star,
-      a: large ? Math.random() * .24 + .34 : Math.random() * .22 + .24,
-      color: blue ? 'rgba(160,211,242,.98)' : 'rgba(255,255,255,.98)'
-    };
-  },
-  /* Снежинки рисуются один раз в маленький спрайт, а не с тенью каждый кадр */
-  _snowSprite(color, star, r) {
-    const key = color + '|' + (star ? 1 : 0) + '|' + r;
-    if (!this._snowSprites) this._snowSprites = Object.create(null);
-    if (this._snowSprites[key]) return this._snowSprites[key];
-    const blur = star ? (r > 3 ? 8 : 4) : (r > 2.5 ? 7 : 3);
-    const half = Math.ceil(r + blur * 2 + 3);
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = half * 2;
-    const cx = half, ctx = cv.getContext('2d');
-    ctx.shadowColor = star ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.9)';
-    ctx.shadowBlur = blur;
-    if (star) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = r > 3 ? 1.25 : .8;
-      ctx.beginPath();
-      ctx.moveTo(cx - r, cx); ctx.lineTo(cx + r, cx);
-      ctx.moveTo(cx, cx - r); ctx.lineTo(cx, cx + r);
-      ctx.moveTo(cx - r * .65, cx - r * .65); ctx.lineTo(cx + r * .65, cx + r * .65);
-      ctx.moveTo(cx + r * .65, cx - r * .65); ctx.lineTo(cx - r * .65, cx + r * .65);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(cx, cx, r, 0, Math.PI * 2); ctx.fill();
-    }
-    return (this._snowSprites[key] = { canvas: cv, half });
   }
+
+
 };
 
 /* Голова игрока (с запасным вариантом без интернета) */
